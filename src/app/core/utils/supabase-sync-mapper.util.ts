@@ -114,7 +114,7 @@ export function topicToRow(userId: string, topic: Topic): SupabaseSyncRow {
     plain_text: topic.plainText ?? '',
     custom_outline_md: topic.customOutlineMd ?? null,
     summary_md: topic.summaryMd ?? null,
-    summary_updated_at: topic.summaryUpdatedAt ?? null,
+    summary_updated_at: topic.summaryUpdatedAt?.trim() || null,
     created_at: topic.createdAt,
     updated_at: topic.updatedAt,
     last_reviewed_at: topic.lastReviewedAt ?? null,

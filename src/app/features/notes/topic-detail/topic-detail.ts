@@ -483,6 +483,7 @@ export class TopicDetail {
       return;
     }
 
+    const targetTopicId = current.id;
     await this.flushPendingSave();
 
     this.summaryGenerating.set(true);
@@ -500,27 +501,35 @@ export class TopicDetail {
         length: this.summaryLength(),
         style: this.summaryStyle(),
         engine: this.summaryEngine(),
-        onProgress: (progress) => this.summaryProgress.set(progress),
+        onProgress: (progress) => {
+          if (this.topic()?.id === targetTopicId) {
+            this.summaryProgress.set(progress);
+          }
+        },
       });
 
       if (!result.markdown.trim()) {
-        this.snackBar.open(
-          'El apunte aún no tiene contenido suficiente para generar un resumen.',
-          'Cerrar',
-          { duration: 2800 },
-        );
+        if (this.topic()?.id === targetTopicId) {
+          this.snackBar.open(
+            'El apunte aún no tiene contenido suficiente para generar un resumen.',
+            'Cerrar',
+            { duration: 2800 },
+          );
+        }
         return;
       }
 
-      this.summaryDraft.set(result.markdown);
-      this.summaryLastEngineUsed.set(result.engineUsed);
-      this.summaryFallbackNotice.set(result.fallbackReason ?? null);
-      this.summaryEditMode.set(false);
-
-      await this.store.updateTopic(current.id, {
+      await this.store.updateTopic(targetTopicId, {
         summaryMd: result.markdown,
       });
-      this.saveState.set('saved');
+
+      if (this.topic()?.id === targetTopicId) {
+        this.summaryDraft.set(result.markdown);
+        this.summaryLastEngineUsed.set(result.engineUsed);
+        this.summaryFallbackNotice.set(result.fallbackReason ?? null);
+        this.summaryEditMode.set(false);
+        this.saveState.set('saved');
+      }
 
       const engineLabel =
         result.engineUsed === 'chrome-ai' ? 'IA local de Chrome' : 'motor extractivo local';
@@ -549,6 +558,7 @@ export class TopicDetail {
     if (!current) {
       return;
     }
+    await this.flushPendingSave();
     this.summaryDraft.set('');
     this.summaryLastEngineUsed.set(null);
     this.summaryFallbackNotice.set(null);
@@ -557,6 +567,7 @@ export class TopicDetail {
       summaryMd: '',
       summaryUpdatedAt: '',
     });
+    this.saveState.set('saved');
     this.snackBar.open('Resumen borrado.', 'Cerrar', { duration: 1800 });
   }
 

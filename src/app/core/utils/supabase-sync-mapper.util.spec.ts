@@ -84,6 +84,9 @@ describe('supabase-sync-mapper.util', () => {
     };
     const row = topicToRow(userId, topic);
     expect(rowToTopic(row)).toEqual(topic);
+
+    const clearedRow = topicToRow(userId, { ...topic, summaryMd: '', summaryUpdatedAt: '' });
+    expect(clearedRow['summary_updated_at']).toBeNull();
   });
 
   it('round-trips StudySession and WeeklyPlanItem', () => {

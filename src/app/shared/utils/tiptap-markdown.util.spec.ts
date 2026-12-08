@@ -199,6 +199,21 @@ describe('tiptap-markdown.util', () => {
     expect(md).toContain('- Alzada: 1 mes');
   });
 
+  it('includes summary section by default and omits it when includeSummary is false', () => {
+    const topic = makeTopic({
+      summaryMd: '- Plazo general: 3 meses\n- Alzada: 1 mes',
+    });
+
+    const withSummary = buildTopicMarkdownDocument(topic, sampleBlock);
+    expect(withSummary).toContain('## Resumen');
+    expect(withSummary).toContain('- Plazo general: 3 meses');
+
+    const withoutSummary = buildTopicMarkdownDocument(topic, sampleBlock, {
+      includeSummary: false,
+    });
+    expect(withoutSummary).not.toContain('## Resumen');
+  });
+
   it('builds a compiled block markdown notebook with TOC and shifted headings', () => {
     const t1 = makeTopic({ id: 't1', order: 1, title: 'Constitución Española' });
     const t2 = makeTopic({ id: 't2', order: 2, title: 'Ley 39/2015' });

@@ -511,12 +511,12 @@ export class StudyStoreService {
         : existing.tags;
 
     const now = new Date().toISOString();
-    const nextSummaryUpdatedAt =
-      patch.summaryUpdatedAt !== undefined
-        ? patch.summaryUpdatedAt
-        : patch.summaryMd !== undefined
-          ? now
-          : existing.summaryUpdatedAt;
+    let nextSummaryUpdatedAt: string | undefined = existing.summaryUpdatedAt;
+    if (patch.summaryUpdatedAt !== undefined) {
+      nextSummaryUpdatedAt = patch.summaryUpdatedAt.trim() || undefined;
+    } else if (patch.summaryMd !== undefined) {
+      nextSummaryUpdatedAt = patch.summaryMd.trim() ? now : undefined;
+    }
 
     const updated: Topic = {
       ...existing,
