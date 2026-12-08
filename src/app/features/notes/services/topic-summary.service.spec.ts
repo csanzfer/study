@@ -4,8 +4,12 @@ import { TopicSummaryService } from './topic-summary.service';
 
 describe('TopicSummaryService', () => {
   let service: TopicSummaryService;
-  const globalScope = globalThis as unknown as { Summarizer?: unknown };
+  const globalScope = globalThis as unknown as {
+    Summarizer?: unknown;
+    ai?: { summarizer?: unknown };
+  };
   let originalSummarizer: unknown;
+  let originalAi: { summarizer?: unknown } | undefined;
 
   const sampleDoc = {
     type: 'doc',
@@ -29,7 +33,9 @@ describe('TopicSummaryService', () => {
 
   beforeEach(() => {
     originalSummarizer = globalScope.Summarizer;
+    originalAi = globalScope.ai;
     delete globalScope.Summarizer;
+    delete globalScope.ai;
     TestBed.configureTestingModule({});
     service = TestBed.inject(TopicSummaryService);
   });
@@ -39,6 +45,11 @@ describe('TopicSummaryService', () => {
       delete globalScope.Summarizer;
     } else {
       globalScope.Summarizer = originalSummarizer;
+    }
+    if (originalAi === undefined) {
+      delete globalScope.ai;
+    } else {
+      globalScope.ai = originalAi;
     }
   });
 
@@ -172,5 +183,63 @@ describe('TopicSummaryService', () => {
     expect(result.markdown).toContain('- Resumen 1');
     expect(result.markdown).toContain('### Sección 2');
     expect(result.markdown).toContain('- Resumen 2');
+  });
+
+  it('supports globalThis.ai.summarizer namespace when globalThis.Summarizer is absent', async () => {
+    const summarizeSpy = vi.fn().mockResolvedValue('- Resumen desde ai.summarizer');
+    globalScope.ai = {
+      summarizer: {
+        availability: vi.fn().mockResolvedValue('available'),
+        create: vi.fn().mockResolvedValue({
+          summarize: summarizeSpy,
+          destroy: vi.fn(),
+        }),
+      },
+    };
+
+    const result = await service.generateSummary({
+      title: 'Arquitectura',
+      contentJson: sampleDoc,
+      plainText: 'La arquitectura local-first almacena todos los datos en IndexedDB.',
+      length: 'short',
+      style: 'key-points',
+      engine: 'auto',
+    });
+
+    expect(result.engineUsed).toBe('chrome-ai');
+    expect(result.markdown).toBe('- Resumen desde ai.summarizer');
+    expect(summarizeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('splits a single oversized paragraph without newlines into bounded chunks', async () => {
+    const giantParagraph = Array.from({ length: 220 }, (_, i) => `Frase de estudio número ${i + 1} con contenido relevante.`).join(' ');
+    expect(giantParagraph.length).toBeGreaterThan(9000);
+
+    const summarizeSpy = vi.fn().mockResolvedValue('- Bloque resumido');
+    globalScope.Summarizer = {
+      availability: vi.fn().mockResolvedValue('available'),
+      create: vi.fn().mockResolvedValue({
+        summarize: summarizeSpy,
+        destroy: vi.fn(),
+      }),
+    };
+
+    const result = await service.generateSummary({
+      title: 'Bloque gigante',
+      contentJson: {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: giantParagraph }] }],
+      },
+      plainText: giantParagraph,
+      length: 'short',
+      style: 'key-points',
+      engine: 'auto',
+    });
+
+    expect(result.engineUsed).toBe('chrome-ai');
+    expect(summarizeSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+    for (const [chunkText] of summarizeSpy.mock.calls) {
+      expect(String(chunkText).length).toBeLessThanOrEqual(7500);
+    }
   });
 });

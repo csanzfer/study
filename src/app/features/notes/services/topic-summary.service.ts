@@ -272,8 +272,13 @@ export class TopicSummaryService {
         continue;
       }
 
-      // Split an oversized single section by paragraphs
-      const paragraphs = section.text.split(/\n+/).filter((p) => p.trim().length > 0);
+      // Split an oversized single section by paragraphs, breaking any oversized paragraph too
+      const rawParagraphs = section.text.split(/\n+/).filter((p) => p.trim().length > 0);
+      const paragraphs = rawParagraphs.flatMap((paragraph) =>
+        paragraph.length > MAX_CHUNK_CHARS
+          ? this.splitOversizedText(paragraph, MAX_CHUNK_CHARS)
+          : [paragraph],
+      );
       let buffer = '';
       let partIndex = 0;
 
@@ -310,17 +315,59 @@ export class TopicSummaryService {
     return chunks;
   }
 
+  private splitOversizedText(text: string, maxChars: number): string[] {
+    const sentences = text.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 0);
+    const pieces: string[] = [];
+    let current = '';
+
+    const pushHardSlices = (segment: string): void => {
+      let remaining = segment.trim();
+      while (remaining.length > maxChars) {
+        let cut = remaining.lastIndexOf(' ', maxChars);
+        if (cut < Math.floor(maxChars * 0.5)) {
+          cut = maxChars;
+        }
+        pieces.push(remaining.slice(0, cut).trim());
+        remaining = remaining.slice(cut).trim();
+      }
+      if (remaining) {
+        pieces.push(remaining);
+      }
+    };
+
+    for (const sentence of sentences) {
+      if (sentence.length > maxChars) {
+        if (current) {
+          pieces.push(current);
+          current = '';
+        }
+        pushHardSlices(sentence);
+        continue;
+      }
+
+      if (current.length + sentence.length + 1 > maxChars && current.length > 0) {
+        pieces.push(current);
+        current = sentence;
+      } else {
+        current = current ? `${current} ${sentence}` : sentence;
+      }
+    }
+
+    if (current) {
+      pieces.push(current);
+    }
+
+    return pieces;
+  }
+
   private getChromeSummarizerApi(): ChromeSummarizerConstructor | null {
     const scope = globalThis as unknown as {
       Summarizer?: ChromeSummarizerConstructor;
       ai?: { summarizer?: ChromeSummarizerConstructor };
     };
-    if (
-      scope.Summarizer &&
-      typeof scope.Summarizer.availability === 'function' &&
-      typeof scope.Summarizer.create === 'function'
-    ) {
-      return scope.Summarizer;
+    const api = scope.Summarizer ?? scope.ai?.summarizer;
+    if (api && typeof api.availability === 'function' && typeof api.create === 'function') {
+      return api;
     }
     return null;
   }
