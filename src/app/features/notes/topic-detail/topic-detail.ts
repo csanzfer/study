@@ -105,7 +105,7 @@ export class TopicDetail {
   protected readonly summaryLength = signal<SummaryLength>('medium');
   protected readonly summaryStyle = signal<SummaryStyle>('key-points');
   protected readonly summaryEngine = signal<SummaryEnginePreference>('auto');
-  protected readonly summaryGenerating = signal(false);
+  private readonly summaryGeneratingTopicId = signal<string | null>(null);
   protected readonly summaryProgress = signal<SummaryProgress | null>(null);
   protected readonly summaryLastEngineUsed = signal<SummaryEngineUsed | null>(null);
   protected readonly summaryFallbackNotice = signal<string | null>(null);
@@ -143,6 +143,10 @@ export class TopicDetail {
   protected readonly activeSchemaMarkdown = computed(() =>
     this.schemaSource() === 'custom' ? this.customOutlineDraft() : this.outline().markdown,
   );
+  protected readonly summaryGenerating = computed(() => {
+    const id = this.topic()?.id;
+    return Boolean(id && this.summaryGeneratingTopicId() === id);
+  });
   protected readonly summaryPreviewHtml = computed(() => {
     const md = this.summaryDraft().trim();
     if (!md) {
@@ -181,6 +185,7 @@ export class TopicDetail {
           this.summaryEditMode.set(false);
           this.summaryLastEngineUsed.set(null);
           this.summaryFallbackNotice.set(null);
+          this.summaryProgress.set(null);
         } else {
           if (current.title !== this.syncedTitle) {
             this.syncedTitle = current.title;
@@ -486,7 +491,7 @@ export class TopicDetail {
     const targetTopicId = current.id;
     await this.flushPendingSave();
 
-    this.summaryGenerating.set(true);
+    this.summaryGeneratingTopicId.set(targetTopicId);
     this.summaryFallbackNotice.set(null);
     this.summaryProgress.set({
       stage: 'checking',
@@ -535,8 +540,12 @@ export class TopicDetail {
         result.engineUsed === 'chrome-ai' ? 'IA local de Chrome' : 'motor extractivo local';
       this.snackBar.open(`Resumen generado con ${engineLabel}.`, 'Cerrar', { duration: 2600 });
     } finally {
-      this.summaryGenerating.set(false);
-      this.summaryProgress.set(null);
+      if (this.summaryGeneratingTopicId() === targetTopicId) {
+        this.summaryGeneratingTopicId.set(null);
+      }
+      if (this.topic()?.id === targetTopicId) {
+        this.summaryProgress.set(null);
+      }
     }
   }
 
