@@ -510,12 +510,21 @@ export class StudyStoreService {
         ? Array.from(new Set(patch.tags.map((tag) => tag.trim()).filter(Boolean)))
         : existing.tags;
 
+    const now = new Date().toISOString();
+    const nextSummaryUpdatedAt =
+      patch.summaryUpdatedAt !== undefined
+        ? patch.summaryUpdatedAt
+        : patch.summaryMd !== undefined
+          ? now
+          : existing.summaryUpdatedAt;
+
     const updated: Topic = {
       ...existing,
       ...patch,
       title: nextTitle,
       tags: nextTags,
-      updatedAt: new Date().toISOString(),
+      summaryUpdatedAt: nextSummaryUpdatedAt,
+      updatedAt: now,
     };
 
     await this.repository.saveTopic(updated);

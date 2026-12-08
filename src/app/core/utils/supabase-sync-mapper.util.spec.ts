@@ -76,6 +76,8 @@ describe('supabase-sync-mapper.util', () => {
       contentJson: { type: 'doc', content: [] },
       plainText: 'Capas OSI',
       customOutlineMd: '# OSI',
+      summaryMd: '- 7 capas OSI',
+      summaryUpdatedAt: now,
       createdAt: now,
       updatedAt: now,
       lastReviewedAt: now,

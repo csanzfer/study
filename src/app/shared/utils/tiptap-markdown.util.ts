@@ -7,6 +7,7 @@ import {
 export interface TopicMarkdownExportOptions {
   includeMetadataHeader?: boolean;
   includeCustomOutline?: boolean;
+  includeSummary?: boolean;
 }
 
 interface TipTapMark {
@@ -48,6 +49,7 @@ export function buildTopicMarkdownDocument(
 ): string {
   const includeMetadataHeader = options.includeMetadataHeader ?? true;
   const includeCustomOutline = options.includeCustomOutline ?? true;
+  const includeSummary = options.includeSummary ?? true;
 
   const parts: string[] = [];
   const bodyMd = tiptapJsonToMarkdown(topic.contentJson);
@@ -89,6 +91,10 @@ export function buildTopicMarkdownDocument(
     }
   } else if (topic.plainText.trim()) {
     parts.push(topic.plainText.trim());
+  }
+
+  if (includeSummary && topic.summaryMd?.trim()) {
+    parts.push(`---\n\n## Resumen\n\n${topic.summaryMd.trim()}`);
   }
 
   if (includeCustomOutline && topic.customOutlineMd?.trim()) {

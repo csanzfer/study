@@ -14,7 +14,7 @@ flowchart TD
         Shell["AppShell Component\n(Sidebar, Header, Search)"]
         Dashboard["Dashboard Component"]
         BlockView["BlockView Component\n(Topic List, Drag-Drop & Block Export)"]
-        TopicDetail["TopicDetail Component\n(Editor, Metadata, Outline & MD/PDF Export)"]
+        TopicDetail["TopicDetail Component\n(Editor, Metadata, Outline, Summaries & MD/PDF Export)"]
         Tests["Tests & PDF Importer\n(pdfjs-dist local worker)"]
         Flashcards["Flashcards SRS & Gamification"]
         Guide["GuidePage Component\n(Guía interactiva integrada)"]
@@ -89,6 +89,10 @@ flowchart TD
 - **`PomodoroService`:** Temporizador global con Signals persistente durante la navegación entre vistas; guarda automáticamente `StudySession` al finalizar bloques de enfoque y actualiza `lastReviewedAt`.
 - **`BackupService`:** Orquesta la exportación de la base de datos a un archivo descargable `crisisstudent-backup-YYYY-MM-DD.json` con `schemaVersion: 5` (retrocompatible con backups anteriores `v1`–`v4` de `tai-study`), validando esquemas durante la restauración.
 - **`ThemeService`:** Persiste y conmuta el modo visual (`light` / `dark`) actualizando la clase CSS en el elemento raíz `<html>`.
+- **`TopicSummaryService` (`src/app/features/notes/services/`):** Orquesta la generación de resúmenes automáticos de temas siguiendo una estrategia *local-first* en dos niveles:
+  - **Chrome Built-in AI (`Summarizer` API / Gemini Nano):** Detecta disponibilidad (`available` / `downloadable` / `downloading` / `unavailable`), reporta progreso de descarga del modelo local y divide temas largos por secciones para respetar la ventana de contexto.
+  - **Motor extractivo offline (`src/app/shared/utils/tiptap-summary.util.ts`):** Fallback automático y determinista que recorre el AST de TipTap priorizando bloques `examCallout`, texto en negrita, definiciones, datos clave y frecuencia de términos.
+  - El resultado se persiste de forma editable en `Topic.summaryMd` / `Topic.summaryUpdatedAt` (compatible con Dexie, `BackupService`, exportación Markdown y sincronización Supabase).
 
 ### 2.3. Capa de Repositorio y Dominio (`src/app/core/repositories/` & `src/app/core/models/`)
 

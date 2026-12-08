@@ -113,6 +113,8 @@ export function topicToRow(userId: string, topic: Topic): SupabaseSyncRow {
     content_json: topic.contentJson ?? null,
     plain_text: topic.plainText ?? '',
     custom_outline_md: topic.customOutlineMd ?? null,
+    summary_md: topic.summaryMd ?? null,
+    summary_updated_at: topic.summaryUpdatedAt ?? null,
     created_at: topic.createdAt,
     updated_at: topic.updatedAt,
     last_reviewed_at: topic.lastReviewedAt ?? null,
@@ -133,6 +135,9 @@ export function rowToTopic(row: SupabaseSyncRow): Topic {
     plainText: String(row['plain_text'] ?? ''),
     customOutlineMd:
       typeof row['custom_outline_md'] === 'string' ? row['custom_outline_md'] : undefined,
+    summaryMd: typeof row['summary_md'] === 'string' ? row['summary_md'] : undefined,
+    summaryUpdatedAt:
+      typeof row['summary_updated_at'] === 'string' ? row['summary_updated_at'] : undefined,
     createdAt: String(row['created_at'] ?? row['updated_at']),
     updatedAt: String(row['updated_at']),
     lastReviewedAt:

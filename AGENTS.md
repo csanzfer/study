@@ -12,8 +12,9 @@ Tu propósito en este proyecto es asistir en la construcción y evolución de **
 
 1. **Local-First Estricto:** La aplicación no depende de un servidor ni de APIs externas para funcionar. Todas las notas, temas, preguntas y métricas se persisten en **IndexedDB** a través de **Dexie.js**. Nunca agregues dependencias obligatorias a servicios cloud sin desacoplarlas tras la interfaz de repositorio.
 2. **Respaldo Portable:** Cualquier cambio en los esquemas de datos debe preservar o migrar la compatibilidad con el sistema de copias de seguridad JSON (`BackupService`).
-3. **Cero Doble Trabajo para el Usuario:** Las funcionalidades deben potenciar el estudio activo sin obligar al usuario a reescribir datos (ej.: apunte redactado genera esquema mental y flashcards).
-4. **Verificación antes de finalizar:** Ejecuta siempre los tests unitarios (`ng test`) y la compilación (`ng build --configuration development`) para confirmar que tu código no introduce regresiones.
+3. **Cero Doble Trabajo para el Usuario:** Las funcionalidades deben potenciar el estudio activo sin obligar al usuario a reescribir datos (ej.: apunte redactado genera esquema mental, resumen automático y flashcards).
+4. **Documentación y Guía siempre al día:** Siempre que añadas una funcionalidad nueva o modifiques una existente, actualiza la documentación pertinente (`README.md`, `docs/ARCHITECTURE.md`) y la guía interactiva integrada en la app (`src/app/features/guide/guide-sections.data.ts`, manteniendo sus tests en `guide-page.spec.ts`).
+5. **Verificación antes de finalizar:** Ejecuta siempre los tests unitarios (`ng test`) y la compilación (`ng build --configuration development`) para confirmar que tu código no introduce regresiones.
 
 ---
 
@@ -66,7 +67,7 @@ src/app/
 └── features/
     ├── dashboard/       # Vista general, progreso por bloque, métricas
     ├── block-view/      # Lista de temas de un bloque, drag-and-drop reordering, filtros
-    ├── notes/           # Editor TipTap, detalle de tema (topic-detail), importación Word
+    ├── notes/           # Editor TipTap, detalle de tema (topic-detail), resúmenes automáticos e importación Word/MD/PDF/PPTX
     ├── schemas/         # Mapas mentales Markmap (Fase 1)
     ├── planner/         # Kanban de vueltas, heatmap, Pomodoro (Fase 2)
     ├── tests/           # Simulacros, test por temas, penalización configurable (Fase 3)
@@ -111,7 +112,9 @@ _Motivo:_ En producción (`ng build`), el builder intenta optimizar e integrar f
 3. **Repositorio:** Añade los métodos correspondientes en `StudyRepository` e impleméntalos en `IndexedDbStudyRepository`.
 4. **Store:** Expón las Signals o métodos de mutación necesarios en `StudyStoreService`.
 5. **Backup:** Revisa `src/app/core/services/backup.service.ts` para asegurar que las nuevas entidades se incluyan en el payload de exportación e importación `.json`.
-6. **Tests:** Añade las aserciones correspondientes en `study-store.service.spec.ts` y `backup.service.spec.ts`.
+6. **Sincronización Supabase:** Si modificas entidades sincronizadas, actualiza `src/app/core/utils/supabase-sync-mapper.util.ts` y añade la migración SQL correspondiente en `supabase/migrations/`.
+7. **Documentación y Guía Interactiva:** Actualiza `README.md`, `docs/ARCHITECTURE.md` y `src/app/features/guide/guide-sections.data.ts` cuando el cambio afecte a funcionalidades visibles o flujos de uso.
+8. **Tests:** Añade las aserciones correspondientes en `study-store.service.spec.ts`, `backup.service.spec.ts` y los specs de la funcionalidad.
 
 ---
 

@@ -46,7 +46,7 @@ export const QUICK_START_STEPS: QuickStartStep[] = [
   {
     number: '3',
     title: 'Estudia y repasa activamente',
-    description: 'Genera esquemas automáticos, haz simulacros y repasa con flashcards SM-2.',
+    description: 'Genera esquemas y resúmenes automáticos, haz simulacros y repasa con flashcards SM-2.',
   },
 ];
 
@@ -245,6 +245,54 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       'titulos',
       'plegar',
       'exportar',
+    ],
+  },
+  {
+    id: 'summaries',
+    title: 'Resúmenes automáticos de temas',
+    shortTitle: 'Resúmenes',
+    icon: 'summarize',
+    badgeBgClass: 'bg-indigo-50 dark:bg-indigo-950/50',
+    badgeTextClass: 'text-indigo-600 dark:text-indigo-400',
+    summary:
+      'Condensa tus apuntes en un resumen editable desde la pestaña «Resumen» de cada tema, 100 % en tu navegador y sin enviar tus notas a servidores externos.',
+    items: [
+      {
+        title: 'IA local de Chrome + motor extractivo offline',
+        description:
+          'En modo Automático usa la IA integrada de Chrome (Summarizer API / Gemini Nano) si tu navegador la soporta; si no está disponible o falla, recurre al instante al motor extractivo local que prioriza cajas «Ojo examen», negritas, definiciones y datos clave.',
+      },
+      {
+        title: 'Estilo y longitud a medida',
+        description:
+          'Elige entre «Puntos clave (viñetas)» o «Resumen breve (párrafos)» y ajusta la extensión entre Corto, Medio o Largo según el nivel de detalle que necesites para repasar.',
+      },
+      {
+        title: 'Editable, persistente y sincronizable',
+        description:
+          'Alterna entre Vista previa y Editar para pulir el resumen en Markdown con autoguardado. Si modificas tus apuntes después, verás un aviso para regenerarlo cuando quieras; además se incluye al exportar a Markdown, en los backups .json y en la sincronización con Supabase.',
+      },
+    ],
+    tip: 'Resalta en negrita los conceptos clave y usa bloques «Ojo examen» en tus apuntes: tanto el motor extractivo como los esquemas los priorizan automáticamente.',
+    action: {
+      label: 'Ir al Panel de asignaturas',
+      route: '/dashboard',
+      icon: 'summarize',
+    },
+    keywords: [
+      'resumen',
+      'resumenes',
+      'resumir',
+      'automatico',
+      'ia',
+      'chrome',
+      'gemini',
+      'nano',
+      'summarizer',
+      'extractivo',
+      'puntos clave',
+      'tldr',
+      'sintesis',
     ],
   },
   {
