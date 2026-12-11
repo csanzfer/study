@@ -86,6 +86,26 @@
             <button
               type="button"
               role="tab"
+              [attr.aria-selected]="viewMode() === 'summary'"
+              (click)="setViewMode('summary')"
+              class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
+              [class.bg-white]="viewMode() === 'summary'"
+              [class.text-slate-900]="viewMode() === 'summary'"
+              [class.shadow-xs]="viewMode() === 'summary'"
+              [class.dark:bg-slate-900]="viewMode() === 'summary'"
+              [class.dark:text-white]="viewMode() === 'summary'"
+              [class.text-slate-500]="viewMode() !== 'summary'"
+              [class.dark:text-slate-400]="viewMode() !== 'summary'"
+            >
+              <mat-icon class="!h-4 !w-4 !text-[16px]">summarize</mat-icon>
+              Resumen
+              @if (summaryDraft().trim()) {
+                <span class="h-1.5 w-1.5 rounded-full bg-indigo-500" aria-hidden="true"></span>
+              }
+            </button>
+            <button
+              type="button"
+              role="tab"
               [attr.aria-selected]="viewMode() === 'split'"
               (click)="setViewMode('split')"
               class="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition lg:inline-flex"
@@ -424,6 +444,235 @@
               [minHeight]="viewMode() === 'split' ? '560px' : '620px'"
             />
           }
+        </div>
+      }
+
+      @if (viewMode() === 'summary') {
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <!-- Summary Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+            <div class="flex flex-wrap items-center gap-2">
+              <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400">summarize</mat-icon>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Resumen automático del tema
+              </h2>
+              @switch (chromeAiAvailability()) {
+                @case ('available') {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">auto_awesome</mat-icon>
+                    Chrome IA local disponible
+                  </span>
+                }
+                @case ('downloadable') {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">download</mat-icon>
+                    Chrome IA descargable
+                  </span>
+                }
+                @case ('downloading') {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-0.5 text-[11px] font-medium text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300">
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">downloading</mat-icon>
+                    Descargando modelo local…
+                  </span>
+                }
+                @default {
+                  <span
+                    matTooltip="Tu navegador no tiene habilitada la API Summarizer de Chrome; se usará el motor extractivo 100% local."
+                    class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">bolt</mat-icon>
+                    Modo extractivo local
+                  </span>
+                }
+              }
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              @if (summaryDraft().trim()) {
+                <button
+                  type="button"
+                  (click)="summaryEditMode.set(!summaryEditMode())"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <mat-icon class="!h-4 !w-4 !text-[16px]">
+                    {{ summaryEditMode() ? 'visibility' : 'edit' }}
+                  </mat-icon>
+                  {{ summaryEditMode() ? 'Vista previa' : 'Editar' }}
+                </button>
+                <button
+                  type="button"
+                  (click)="copySummaryToClipboard()"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <mat-icon class="!h-4 !w-4 !text-[16px]">content_copy</mat-icon>
+                  Copiar
+                </button>
+                <button
+                  type="button"
+                  (click)="clearSummary()"
+                  matTooltip="Borrar resumen guardado"
+                  class="inline-flex items-center rounded-xl border border-slate-200 p-1.5 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                >
+                  <mat-icon class="!h-4 !w-4 !text-[16px]">delete_outline</mat-icon>
+                </button>
+              }
+
+              <button
+                type="button"
+                (click)="generateTopicSummary()"
+                [disabled]="summaryGenerating()"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+              >
+                <mat-icon class="!h-4 !w-4 !text-[16px]">
+                  {{ summaryDraft().trim() ? 'refresh' : 'auto_awesome' }}
+                </mat-icon>
+                {{ summaryGenerating() ? 'Generando…' : summaryDraft().trim() ? 'Regenerar' : 'Generar resumen' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Options Bar -->
+          <div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/50">
+            <label class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <span class="font-medium">Estilo:</span>
+              <select
+                aria-label="Estilo del resumen"
+                [ngModel]="summaryStyle()"
+                (ngModelChange)="summaryStyle.set($event)"
+                [disabled]="summaryGenerating()"
+                class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              >
+                <option value="key-points">Puntos clave (viñetas)</option>
+                <option value="tldr">Resumen breve (párrafos)</option>
+              </select>
+            </label>
+
+            <label class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <span class="font-medium">Longitud:</span>
+              <select
+                aria-label="Longitud del resumen"
+                [ngModel]="summaryLength()"
+                (ngModelChange)="summaryLength.set($event)"
+                [disabled]="summaryGenerating()"
+                class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              >
+                <option value="short">Corto</option>
+                <option value="medium">Medio</option>
+                <option value="long">Largo</option>
+              </select>
+            </label>
+
+            <label class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <span class="font-medium">Motor:</span>
+              <select
+                aria-label="Motor de resumen"
+                [ngModel]="summaryEngine()"
+                (ngModelChange)="summaryEngine.set($event)"
+                [disabled]="summaryGenerating()"
+                class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              >
+                <option value="auto">Automático (Chrome IA → Extractivo)</option>
+                <option value="chrome-ai">IA local de Chrome</option>
+                <option value="extractive">Extractivo local (instantáneo)</option>
+              </select>
+            </label>
+
+            @if (summaryLastEngineUsed()) {
+              <span class="ml-auto text-[11px] text-slate-500 dark:text-slate-400">
+                Último motor:
+                <strong class="font-semibold text-slate-700 dark:text-slate-200">
+                  {{ summaryLastEngineUsed() === 'chrome-ai' ? 'Chrome IA local' : 'Extractivo local' }}
+                </strong>
+              </span>
+            }
+          </div>
+
+          <!-- Progress Banner -->
+          @if (summaryGenerating() && summaryProgress(); as progress) {
+            <div class="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/40">
+              <div class="flex items-center justify-between gap-2 text-xs font-medium text-indigo-800 dark:text-indigo-200">
+                <span>{{ progress.message }}</span>
+                @if (progress.percent !== undefined) {
+                  <span>{{ progress.percent }}%</span>
+                }
+              </div>
+              <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-indigo-200/70 dark:bg-indigo-900/60">
+                <div
+                  class="h-full rounded-full bg-indigo-600 transition-all duration-200 dark:bg-indigo-400"
+                  [style.width.%]="progress.percent ?? 45"
+                ></div>
+              </div>
+            </div>
+          }
+
+          <!-- Outdated Notice -->
+          @if (isSummaryOutdated() && !summaryGenerating()) {
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+              <span class="inline-flex items-center gap-1.5">
+                <mat-icon class="!h-4 !w-4 !text-[16px]">info</mat-icon>
+                Los apuntes se han modificado desde que se guardó este resumen.
+              </span>
+              <button
+                type="button"
+                (click)="generateTopicSummary()"
+                class="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-amber-700"
+              >
+                Actualizar resumen
+              </button>
+            </div>
+          }
+
+          <!-- Fallback Info Notice -->
+          @if (summaryFallbackNotice() && !summaryGenerating()) {
+            <div class="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+              <mat-icon class="!h-4 !w-4 !text-[16px] text-slate-400">info_outline</mat-icon>
+              <span>{{ summaryFallbackNotice() }}</span>
+            </div>
+          }
+
+          <!-- Body: Editor / Preview / Empty State -->
+          <div class="mt-4">
+            @if (summaryEditMode()) {
+              <div class="flex flex-col gap-2">
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                  Puedes retocar el resumen en Markdown; se guarda automáticamente en este tema.
+                </span>
+                <textarea
+                  aria-label="Editor Markdown del resumen del tema"
+                  [ngModel]="summaryDraft()"
+                  (ngModelChange)="onSummaryDraftChange($event)"
+                  rows="16"
+                  placeholder="### Idea principal&#10;- Punto clave 1&#10;- ⚠️ **Ojo examen:** dato importante"
+                  class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs leading-relaxed text-slate-800 outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                ></textarea>
+              </div>
+            } @else if (summaryDraft().trim()) {
+              <article
+                class="prose prose-sm prose-slate max-w-none rounded-xl border border-slate-100 bg-slate-50/50 p-5 dark:prose-invert dark:border-slate-800 dark:bg-slate-950/40"
+                [innerHTML]="summaryPreviewHtml()"
+              ></article>
+            } @else {
+              <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-950/30">
+                <mat-icon class="!h-10 !w-10 !text-[40px] text-indigo-400">summarize</mat-icon>
+                <p class="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  Este tema todavía no tiene resumen
+                </p>
+                <p class="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+                  Genera un resumen automático a partir de tus apuntes usando la IA local de Chrome
+                  (si está disponible) o el motor extractivo 100% offline. Después podrás editarlo a tu gusto.
+                </p>
+                <button
+                  type="button"
+                  (click)="generateTopicSummary()"
+                  [disabled]="summaryGenerating()"
+                  class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <mat-icon class="!h-4 !w-4 !text-[16px]">auto_awesome</mat-icon>
+                  Generar resumen automático
+                </button>
+              </div>
+            }
+          </div>
         </div>
       }
     </div>

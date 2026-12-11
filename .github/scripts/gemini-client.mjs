@@ -112,10 +112,19 @@ async function callGeminiModel({ apiKey, modelId, prompt, temperature, maxOutput
 
     if (response.ok) {
       const data = await response.json();
-      const text = data?.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text ?? '')
+      const candidate = data?.candidates?.[0];
+      const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+      const answerParts = parts.filter((part) => !part?.thought);
+      const text = answerParts
+        .map((part) => part.text ?? '')
         .join('')
         .trim();
+
+      if (candidate?.finishReason === 'MAX_TOKENS') {
+        console.log(
+          `::warning::Gemini API (${modelId}) alcanzó el límite maxOutputTokens (${maxOutputTokens}).`,
+        );
+      }
 
       if (!text) {
         throw new Error(`Respuesta vacía de Gemini API (${modelId}): ${JSON.stringify(data)}`);

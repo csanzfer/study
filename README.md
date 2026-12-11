@@ -47,6 +47,7 @@
 - **📚 Bloques / Asignaturas Dinámicas:** Crea, personaliza (color e icono), reordena mediante drag-and-drop y gestiona tantos bloques y temas como necesites.
 - **✍️ Editor de Apuntes Enriquecido (TipTap):** Formato completo, tablas, listas de tareas, atajos Markdown, exportación a Markdown/PDF e importación local de archivos `.docx` (Mammoth.js) y `.md`.
 - **🧠 Mapas Mentales Automáticos (Markmap):** Generación interactiva de esquemas a partir de la estructura de encabezados y listas de tus apuntes, con soporte para esquemas personalizados.
+- **✨ Resúmenes Automáticos Local-First:** Genera resúmenes editables en Markdown desde la pestaña **Resumen** de cada tema usando **Chrome Built-in AI (`Summarizer` API / Gemini Nano)** en local cuando está disponible, con **motor extractivo 100% offline** como fallback automático (prioriza cajas *Ojo examen*, negritas, definiciones y datos clave). Incluye estilos (*Puntos clave* / *Resumen breve*), longitudes configurables, aviso de desactualización, exportación a Markdown, backup `.json` y sincronización en Supabase.
 - **🔎 Búsqueda Global Instantánea (MiniSearch):** Búsqueda _full-text_ en cliente sobre títulos, etiquetas y contenido de todos tus temas.
 - **📅 Planificador, Kanban y Pomodoro:** Tablero Kanban de progreso por vueltas, mapa de calor (_heatmap_) de temas que necesitan repaso, planificador semanal y temporizador Pomodoro persistente con registro automático de sesiones.
 - **📝 Motor de Tests y Simulacros:** Banco de preguntas, importación local desde PDF (`pdfjs-dist`), generador de preguntas desde apuntes, supuestos prácticos, penalizaciones configurables (`0`, `-1/4`, `-1/3`, `-1/2`) y analíticas de rendimiento.
@@ -150,7 +151,7 @@ study/
 │   │   ├── features/
 │   │   │   ├── dashboard/        # Panel principal, progreso por bloques y banner de bienvenida
 │   │   │   ├── block-view/       # Lista de temas por bloque, reordenación y exportación
-│   │   │   ├── notes/            # Editor TipTap, detalle de tema, importación Word/MD y exportación
+│   │   │   ├── notes/            # Editor TipTap, detalle de tema, resúmenes automáticos (Chrome IA + extractivo), importación y exportación
 │   │   │   ├── schemas/          # Visor interactivo de mapas mentales con Markmap
 │   │   │   ├── planner/          # Kanban de vueltas, heatmap, planificador semanal y Pomodoro
 │   │   │   ├── tests/            # Banco de preguntas, importación PDF, supuestos prácticos y simulacros

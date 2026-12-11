@@ -76,12 +76,17 @@ describe('supabase-sync-mapper.util', () => {
       contentJson: { type: 'doc', content: [] },
       plainText: 'Capas OSI',
       customOutlineMd: '# OSI',
+      summaryMd: '- 7 capas OSI',
+      summaryUpdatedAt: now,
       createdAt: now,
       updatedAt: now,
       lastReviewedAt: now,
     };
     const row = topicToRow(userId, topic);
     expect(rowToTopic(row)).toEqual(topic);
+
+    const clearedRow = topicToRow(userId, { ...topic, summaryMd: '', summaryUpdatedAt: '' });
+    expect(clearedRow['summary_updated_at']).toBeNull();
   });
 
   it('round-trips StudySession and WeeklyPlanItem', () => {

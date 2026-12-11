@@ -9,6 +9,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, CanDeactivateFn, Router, RouterLink } from '@angular/router';
+import { marked } from 'marked';
 import { firstValueFrom, map } from 'rxjs';
 import {
   CreateFlashcardInput,
@@ -26,6 +27,7 @@ import {
   ConfirmDialogData,
 } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { OutlineDepth, tiptapJsonToOutlineMarkdown } from '../../../shared/utils/tiptap-outline.util';
+import { SummaryLength, SummaryStyle } from '../../../shared/utils/tiptap-summary.util';
 import { MarkmapViewer } from '../../schemas/components/markmap-viewer/markmap-viewer';
 import { NoteEditor, NoteEditorChange } from '../editor/note-editor';
 import {
@@ -36,6 +38,12 @@ import {
 import { NoteImportService } from '../services/note-import.service';
 import { TopicExportService } from '../services/topic-export.service';
 import {
+  SummaryEnginePreference,
+  SummaryEngineUsed,
+  SummaryProgress,
+  TopicSummaryService,
+} from '../services/topic-summary.service';
+import {
   FlashcardEditorDialog,
   FlashcardEditorDialogData,
 } from '../../flashcards/flashcard-editor-dialog/flashcard-editor-dialog';
@@ -44,7 +52,7 @@ import {
   TopicQuestionGeneratorDialogData,
 } from '../../tests/topic-question-generator-dialog/topic-question-generator-dialog';
 
-export type TopicViewMode = 'note' | 'schema' | 'split';
+export type TopicViewMode = 'note' | 'schema' | 'summary' | 'split';
 export type SchemaSourceMode = 'auto' | 'custom';
 export type SaveState = 'saved' | 'unsaved' | 'saving';
 
@@ -75,6 +83,7 @@ export class TopicDetail {
   private readonly destroyRef = inject(DestroyRef);
   private readonly importService = inject(NoteImportService);
   private readonly exportService = inject(TopicExportService);
+  private readonly summaryService = inject(TopicSummaryService);
   private readonly noteEditor = viewChild(NoteEditor);
   protected readonly store = inject(StudyStoreService);
   private readonly pomodoro = inject(PomodoroService);
@@ -89,7 +98,18 @@ export class TopicDetail {
   protected readonly newTagInput = signal('');
   protected readonly saveState = signal<SaveState>('saved');
   protected readonly liveContentJson = signal<unknown>(null);
+  protected readonly livePlainText = signal('');
   protected readonly customOutlineDraft = signal('');
+  protected readonly summaryDraft = signal('');
+  protected readonly summaryEditMode = signal(false);
+  protected readonly summaryLength = signal<SummaryLength>('medium');
+  protected readonly summaryStyle = signal<SummaryStyle>('key-points');
+  protected readonly summaryEngine = signal<SummaryEnginePreference>('auto');
+  private readonly summaryGeneratingTopicId = signal<string | null>(null);
+  protected readonly summaryProgress = signal<SummaryProgress | null>(null);
+  protected readonly summaryLastEngineUsed = signal<SummaryEngineUsed | null>(null);
+  protected readonly summaryFallbackNotice = signal<string | null>(null);
+  protected readonly chromeAiAvailability = this.summaryService.chromeAiAvailability;
 
   private syncedTopicId = '';
   private syncedTitle = '';
@@ -123,6 +143,26 @@ export class TopicDetail {
   protected readonly activeSchemaMarkdown = computed(() =>
     this.schemaSource() === 'custom' ? this.customOutlineDraft() : this.outline().markdown,
   );
+  protected readonly summaryGenerating = computed(() => {
+    const id = this.topic()?.id;
+    return Boolean(id && this.summaryGeneratingTopicId() === id);
+  });
+  protected readonly summaryPreviewHtml = computed(() => {
+    const md = this.summaryDraft().trim();
+    if (!md) {
+      return '';
+    }
+    return marked.parse(md, { async: false, gfm: true, breaks: true }) as string;
+  });
+  protected readonly isSummaryOutdated = computed(() => {
+    const current = this.topic();
+    if (!current || !this.summaryDraft().trim() || !current.summaryUpdatedAt) {
+      return false;
+    }
+    const updatedMs = Date.parse(current.updatedAt);
+    const summaryMs = Date.parse(current.summaryUpdatedAt);
+    return Number.isFinite(updatedMs) && Number.isFinite(summaryMs) && updatedMs - summaryMs > 2000;
+  });
 
   constructor() {
     effect(() => {
@@ -137,9 +177,15 @@ export class TopicDetail {
           this.syncedTitle = current.title;
           this.titleDraft.set(current.title);
           this.liveContentJson.set(current.contentJson ?? null);
+          this.livePlainText.set(current.plainText ?? '');
           const savedCustom = current.customOutlineMd ?? '';
           this.customOutlineDraft.set(savedCustom);
           this.schemaSource.set(savedCustom.trim().length > 0 ? 'custom' : 'auto');
+          this.summaryDraft.set(current.summaryMd ?? '');
+          this.summaryEditMode.set(false);
+          this.summaryLastEngineUsed.set(null);
+          this.summaryFallbackNotice.set(null);
+          this.summaryProgress.set(null);
         } else {
           if (current.title !== this.syncedTitle) {
             this.syncedTitle = current.title;
@@ -147,14 +193,18 @@ export class TopicDetail {
           }
           if (!this.pendingChange) {
             this.liveContentJson.set(current.contentJson ?? null);
+            this.livePlainText.set(current.plainText ?? '');
             this.customOutlineDraft.set(current.customOutlineMd ?? '');
+            this.summaryDraft.set(current.summaryMd ?? '');
           }
         }
       } else {
         this.syncedTopicId = '';
         this.syncedTitle = '';
         this.liveContentJson.set(null);
+        this.livePlainText.set('');
         this.customOutlineDraft.set('');
+        this.summaryDraft.set('');
       }
     });
 
@@ -170,6 +220,7 @@ export class TopicDetail {
     }
 
     this.liveContentJson.set(change.contentJson);
+    this.livePlainText.set(change.plainText);
     this.queueAutosave(current.id, {
       contentJson: change.contentJson,
       plainText: change.plainText,
@@ -414,6 +465,119 @@ export class TopicDetail {
 
   protected setViewMode(mode: TopicViewMode): void {
     this.viewMode.set(mode);
+    if (mode === 'summary' && !this.summaryService.availabilityChecked()) {
+      void this.summaryService.checkChromeAiAvailability();
+    }
+  }
+
+  protected onSummaryDraftChange(value: string): void {
+    const current = this.topic();
+    if (!current) {
+      return;
+    }
+
+    this.summaryDraft.set(value);
+    this.queueAutosave(current.id, {
+      summaryMd: value,
+    });
+  }
+
+  protected async generateTopicSummary(): Promise<void> {
+    const current = this.topic();
+    if (!current || this.summaryGenerating()) {
+      return;
+    }
+
+    const targetTopicId = current.id;
+    await this.flushPendingSave();
+
+    this.summaryGeneratingTopicId.set(targetTopicId);
+    this.summaryFallbackNotice.set(null);
+    this.summaryProgress.set({
+      stage: 'checking',
+      message: 'Preparando resumen…',
+    });
+
+    try {
+      const result = await this.summaryService.generateSummary({
+        title: current.title,
+        contentJson: this.liveContentJson(),
+        plainText: this.livePlainText(),
+        length: this.summaryLength(),
+        style: this.summaryStyle(),
+        engine: this.summaryEngine(),
+        onProgress: (progress) => {
+          if (this.topic()?.id === targetTopicId) {
+            this.summaryProgress.set(progress);
+          }
+        },
+      });
+
+      if (!result.markdown.trim()) {
+        if (this.topic()?.id === targetTopicId) {
+          this.snackBar.open(
+            'El apunte aún no tiene contenido suficiente para generar un resumen.',
+            'Cerrar',
+            { duration: 2800 },
+          );
+        }
+        return;
+      }
+
+      await this.store.updateTopic(targetTopicId, {
+        summaryMd: result.markdown,
+      });
+
+      if (this.topic()?.id === targetTopicId) {
+        this.summaryDraft.set(result.markdown);
+        this.summaryLastEngineUsed.set(result.engineUsed);
+        this.summaryFallbackNotice.set(result.fallbackReason ?? null);
+        this.summaryEditMode.set(false);
+        this.saveState.set('saved');
+      }
+
+      const engineLabel =
+        result.engineUsed === 'chrome-ai' ? 'IA local de Chrome' : 'motor extractivo local';
+      this.snackBar.open(`Resumen generado con ${engineLabel}.`, 'Cerrar', { duration: 2600 });
+    } finally {
+      if (this.summaryGeneratingTopicId() === targetTopicId) {
+        this.summaryGeneratingTopicId.set(null);
+      }
+      if (this.topic()?.id === targetTopicId) {
+        this.summaryProgress.set(null);
+      }
+    }
+  }
+
+  protected async copySummaryToClipboard(): Promise<void> {
+    const text = this.summaryDraft().trim();
+    if (!text) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      this.snackBar.open('Resumen copiado al portapapeles.', 'Cerrar', { duration: 2000 });
+    } catch {
+      this.snackBar.open('No se pudo copiar al portapapeles.', 'Cerrar', { duration: 2400 });
+    }
+  }
+
+  protected async clearSummary(): Promise<void> {
+    const current = this.topic();
+    if (!current) {
+      return;
+    }
+    await this.flushPendingSave();
+    this.summaryDraft.set('');
+    this.summaryLastEngineUsed.set(null);
+    this.summaryFallbackNotice.set(null);
+    this.summaryEditMode.set(false);
+    await this.store.updateTopic(current.id, {
+      summaryMd: '',
+      summaryUpdatedAt: '',
+    });
+    this.saveState.set('saved');
+    this.snackBar.open('Resumen borrado.', 'Cerrar', { duration: 1800 });
   }
 
   protected setSchemaSource(source: SchemaSourceMode): void {
@@ -465,6 +629,7 @@ export class TopicDetail {
     });
 
     this.liveContentJson.set(next.contentJson);
+    this.livePlainText.set(next.plainText);
     this.noteEditor()?.setExternalContent(next.contentJson);
     this.saveState.set('saved');
     this.snackBar.open(

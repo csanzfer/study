@@ -443,6 +443,8 @@ describe('BackupService', () => {
         contentJson: richContentJson,
         plainText: 'Ley 39/2015 Plazo general: 3 meses',
         customOutlineMd: '# Ley 39/2015\n- ⚠️ Plazo general: 3 meses',
+        summaryMd: '## Plazos\n- Plazo general: 3 meses',
+        summaryUpdatedAt: '2026-11-25T10:00:00.000Z',
       },
     ];
 
@@ -473,6 +475,8 @@ describe('BackupService', () => {
     expect(restored.contentJson).toEqual(richContentJson);
     expect(restored.plainText).toBe('Ley 39/2015 Plazo general: 3 meses');
     expect(restored.customOutlineMd).toBe('# Ley 39/2015\n- ⚠️ Plazo general: 3 meses');
+    expect(restored.summaryMd).toBe('## Plazos\n- Plazo general: 3 meses');
+    expect(restored.summaryUpdatedAt).toBe('2026-11-25T10:00:00.000Z');
     expect((await repo.getStudySessions())[0].durationMinutes).toBe(25);
     expect((await repo.getWeeklyPlanItems())[0].weekStartDate).toBe('2026-11-23');
   });

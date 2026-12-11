@@ -44,6 +44,20 @@ describe('GuidePage', () => {
     expect(articles[0].id).toBe('tests');
   });
 
+  it('should find the automatic summaries section by keyword', () => {
+    const fixture = TestBed.createComponent(GuidePage);
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="search"]');
+    input.value = 'summarizer';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const articles = fixture.nativeElement.querySelectorAll('article');
+    expect(articles.length).toBe(1);
+    expect(articles[0].id).toBe('summaries');
+  });
+
   it('should show empty state when no section matches and allow clearing the search', () => {
     const fixture = TestBed.createComponent(GuidePage);
     fixture.detectChanges();

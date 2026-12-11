@@ -120,7 +120,7 @@ try {
     configuredModel,
     preferredTier: 'flash',
     temperature: 0.2,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 8192,
   });
   const footerNote = truncated
     ? `\n\n> ℹ️ El diff superó ${MAX_DIFF_CHARS.toLocaleString('es-ES')} caracteres y fue truncado para la revisión.`

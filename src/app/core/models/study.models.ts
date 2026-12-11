@@ -115,6 +115,8 @@ export interface Topic {
   contentJson: unknown;
   plainText: string;
   customOutlineMd?: string;
+  summaryMd?: string;
+  summaryUpdatedAt?: string;
   createdAt: string;
   updatedAt: string;
   lastReviewedAt?: string;
@@ -137,6 +139,8 @@ export interface UpdateTopicPatch {
   contentJson?: unknown;
   plainText?: string;
   customOutlineMd?: string;
+  summaryMd?: string;
+  summaryUpdatedAt?: string;
   lastReviewedAt?: string;
 }
 
