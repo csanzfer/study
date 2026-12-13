@@ -95,6 +95,30 @@ export class BlockEditorDialog {
     () => this.title().trim().length > 0 && this.code().trim().length > 0,
   );
 
+  protected readonly dialogTitle = computed(() => {
+    const isSchool = this.studyMode.isSchoolMode();
+    if (this.isEdit) {
+      return isSchool ? 'Editar asignatura' : 'Editar asignatura / bloque';
+    }
+    return isSchool ? 'Nueva asignatura' : 'Nueva asignatura / bloque';
+  });
+
+  protected readonly dialogSubtitle = computed(() =>
+    this.studyMode.isSchoolMode()
+      ? 'Organiza tus apuntes, mapas mentales, ejercicios y tarjetas de repaso en una asignatura propia.'
+      : 'Organiza tus apuntes, esquemas, tests y flashcards en un bloque propio.',
+  );
+
+  protected readonly titlePlaceholder = computed(() =>
+    this.studyMode.isSchoolMode()
+      ? 'Ej. Matemáticas, Lengua, Ciencias Naturales...'
+      : 'Ej. Historia Contemporánea, AWS Cloud, Redes...',
+  );
+
+  protected readonly codePlaceholder = computed(() =>
+    this.studyMode.isSchoolMode() ? 'Ej. MAT, LEN' : 'Ej. HIST, M1',
+  );
+
   protected onTitleChange(nextTitle: string): void {
     this.title.set(nextTitle);
     if (!this.codeTouched) {
