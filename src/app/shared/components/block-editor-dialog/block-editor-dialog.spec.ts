@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_BLOCK_COLOR, StudyBlock } from '../../../core/models/study.models';
+import {
+  DEFAULT_BLOCK_COLOR,
+  DEFAULT_SCHOOL_BLOCK_COLOR,
+  StudyBlock,
+} from '../../../core/models/study.models';
 import { STUDY_MODE_STORAGE_KEY } from '../../../core/services/study-mode.service';
 import {
   BlockEditorDialog,
@@ -51,10 +55,10 @@ describe('BlockEditorDialog (StudyMode defaults)', () => {
     expect(dialog.dialogTitle()).toBe('Nueva asignatura / bloque');
   });
 
-  it('uses orange (#ea580c) and school title when creating a subject in School Mode', () => {
+  it('uses DEFAULT_SCHOOL_BLOCK_COLOR and school title when creating a subject in School Mode', () => {
     localStorage.setItem(STUDY_MODE_STORAGE_KEY, 'school');
     const dialog = createDialog();
-    expect(dialog.color()).toBe('#ea580c');
+    expect(dialog.color()).toBe(DEFAULT_SCHOOL_BLOCK_COLOR);
     expect(dialog.dialogTitle()).toBe('Nueva asignatura');
   });
 

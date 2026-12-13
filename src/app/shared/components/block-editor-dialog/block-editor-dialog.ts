@@ -9,6 +9,7 @@ import {
   BLOCK_ICON_PRESETS,
   CreateBlockInput,
   DEFAULT_BLOCK_COLOR,
+  DEFAULT_SCHOOL_BLOCK_COLOR,
   StudyBlock,
 } from '../../../core/models/study.models';
 import { StudyModeService } from '../../../core/services/study-mode.service';
@@ -85,7 +86,8 @@ export class BlockEditorDialog {
   );
   protected readonly description = signal(this.data.block?.description ?? '');
   protected readonly color = signal(
-    this.data.block?.color ?? (this.studyMode.isSchoolMode() ? '#ea580c' : DEFAULT_BLOCK_COLOR),
+    this.data.block?.color ??
+      (this.studyMode.isSchoolMode() ? DEFAULT_SCHOOL_BLOCK_COLOR : DEFAULT_BLOCK_COLOR),
   );
   protected readonly icon = signal(this.data.block?.icon ?? BLOCK_ICON_PRESETS[0].name);
 

@@ -49,7 +49,7 @@ html.school-mode {
   --color-cyan-950: #431407;
 }
 
-:where(html.school-mode) :where(.bg-cyan-600.text-white, .bg-cyan-500.text-white) {
+html.school-mode :is(.bg-cyan-600, .bg-cyan-500).text-white {
   color: #1f1200;
 }
 
