@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -84,13 +84,22 @@ export class TestLauncher {
     return showCases ? allModes : allModes.filter((m) => m.id !== 'case_study');
   });
 
-  protected readonly selectedMode = signal<ExamMode>('practice');
+  protected readonly selectedMode = linkedSignal<ExamMode[], ExamMode>({
+    source: () => this.modes().map((m) => m.id),
+    computation: (visibleIds, previous) => {
+      const current = previous?.value ?? 'practice';
+      return visibleIds.includes(current) ? current : 'practice';
+    },
+  });
   protected readonly selectedBlock = signal<StudyBlockId | 'ALL'>('ALL');
   protected readonly selectedTopicId = signal<string>('ALL');
   protected readonly questionCount = signal(20);
   protected readonly onlyUnanswered = signal(false);
   protected readonly shuffle = signal(true);
-  protected readonly penaltyRatio = signal<number>(this.studyMode.isSchoolMode() ? 0 : 1 / 3);
+  protected readonly penaltyRatio = linkedSignal<boolean, number>({
+    source: this.studyMode.isSchoolMode,
+    computation: (school) => (school ? 0 : 1 / 3),
+  });
 
   // Simulation settings
   protected readonly timeLimitMinutes = signal<number>(90);
@@ -105,21 +114,10 @@ export class TestLauncher {
 
   constructor() {
     effect(() => {
-      const school = this.studyMode.isSchoolMode();
-      this.penaltyRatio.set(school ? 0 : 1 / 3);
-    });
-    effect(() => {
-      if (
-        this.studyMode.isSchoolMode() &&
-        this.selectedMode() === 'case_study' &&
-        this.store.caseStudies().length === 0
-      ) {
-        this.selectedMode.set('practice');
-      }
-    });
-    effect(() => {
       const m = this.initialMode();
-      if (m) this.selectedMode.set(m);
+      if (m && this.modes().some((mode) => mode.id === m)) {
+        this.selectedMode.set(m);
+      }
     });
     effect(() => {
       const b = this.initialBlockId();

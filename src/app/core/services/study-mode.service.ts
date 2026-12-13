@@ -26,6 +26,7 @@ export interface StudyModeLabels {
   flashcardsName: string;
   flashcardsShort: string;
   flashcardSingular: string;
+  flashcardPlural: string;
   testsBadge: string;
   testsTitle: string;
   testsSubtitle: string;
@@ -59,6 +60,7 @@ const STANDARD_LABELS: StudyModeLabels = {
   flashcardsName: 'Flashcards',
   flashcardsShort: 'Flashcards',
   flashcardSingular: 'flashcard',
+  flashcardPlural: 'flashcards',
   testsBadge: 'Motor de Tests y Simulacros',
   testsTitle: 'Tests y Simulacros',
   testsSubtitle:
@@ -93,6 +95,7 @@ const SCHOOL_LABELS: StudyModeLabels = {
   flashcardsName: 'Tarjetas de repaso',
   flashcardsShort: 'Tarjetas',
   flashcardSingular: 'tarjeta',
+  flashcardPlural: 'tarjetas',
   testsBadge: 'Práctica de Ejercicios y Tests',
   testsTitle: 'Ejercicios y Tests',
   testsSubtitle:

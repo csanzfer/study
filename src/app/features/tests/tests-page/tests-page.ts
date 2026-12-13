@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -69,7 +69,13 @@ export class TestsPage {
     { initialValue: { tab: null, mode: null, blockId: null, topicId: null } },
   );
 
-  protected readonly activeTab = signal<TestsTab>('launcher');
+  protected readonly activeTab = linkedSignal<TestsTab[], TestsTab>({
+    source: () => this.tabs().map((t) => t.id),
+    computation: (visibleIds, previous) => {
+      const current = previous?.value ?? 'launcher';
+      return visibleIds.includes(current) ? current : 'launcher';
+    },
+  });
   protected readonly launcherMode = signal<ExamMode | null>(null);
   protected readonly launcherBlockId = signal<StudyBlockId | null>(null);
   protected readonly launcherTopicId = signal<string | null>(null);
@@ -77,7 +83,11 @@ export class TestsPage {
   constructor() {
     effect(() => {
       const q = this.queryParams();
-      if (q.tab && VALID_TABS.has(q.tab as TestsTab)) {
+      if (
+        q.tab &&
+        VALID_TABS.has(q.tab as TestsTab) &&
+        this.tabs().some((tab) => tab.id === q.tab)
+      ) {
         this.activeTab.set(q.tab as TestsTab);
       }
       if (q.mode && VALID_MODES.has(q.mode as ExamMode)) {
@@ -88,13 +98,6 @@ export class TestsPage {
       }
       if (q.topicId) {
         this.launcherTopicId.set(q.topicId);
-      }
-    });
-
-    effect(() => {
-      const visibleIds = new Set(this.tabs().map((t) => t.id));
-      if (!visibleIds.has(this.activeTab())) {
-        this.activeTab.set('launcher');
       }
     });
   }

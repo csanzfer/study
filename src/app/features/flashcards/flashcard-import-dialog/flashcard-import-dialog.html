@@ -171,7 +171,7 @@
     <button mat-stroked-button type="button" [mat-dialog-close]="undefined">Cancelar</button>
     <button mat-flat-button type="button" [disabled]="!canImport()" (click)="confirmImport()">
       <mat-icon>download_done</mat-icon>
-      Importar {{ importCount() }} {{ studyMode.labels().flashcardSingular }}{{ importCount() === 1 ? '' : 's' }}
+      Importar {{ importCount() }} {{ importCount() === 1 ? studyMode.labels().flashcardSingular : studyMode.labels().flashcardPlural }}
     </button>
   </div>
 </div>

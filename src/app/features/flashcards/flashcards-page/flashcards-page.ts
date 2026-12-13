@@ -115,13 +115,8 @@ export class FlashcardsPage {
     }
 
     await this.store.bulkCreateFlashcards(items);
-    const word = this.studyMode.isSchoolMode()
-      ? items.length === 1
-        ? 'tarjeta'
-        : 'tarjetas'
-      : items.length === 1
-        ? 'flashcard'
-        : 'flashcards';
+    const labels = this.studyMode.labels();
+    const word = items.length === 1 ? labels.flashcardSingular : labels.flashcardPlural;
     this.snackBar.open(
       `${items.length} ${word} añadida${items.length === 1 ? '' : 's'} al mazo.`,
       'Cerrar',
