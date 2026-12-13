@@ -34,6 +34,23 @@ html.school-mode {
   --mat-sys-primary-container: #fff3e0;
   --mat-sys-on-primary-container: #663500;
   --mat-sys-outline: rgba(255, 140, 0, 0.35);
+
+  /* Remapeo global de acentos Tailwind cyan-* a paleta naranja en Modo Escolar */
+  --color-cyan-50: #fff7ed;
+  --color-cyan-100: #ffedd5;
+  --color-cyan-200: #fed7aa;
+  --color-cyan-300: #fdba74;
+  --color-cyan-400: #fb923c;
+  --color-cyan-500: darkorange;
+  --color-cyan-600: darkorange;
+  --color-cyan-700: #c2410c;
+  --color-cyan-800: #9a3412;
+  --color-cyan-900: #7c2d12;
+  --color-cyan-950: #431407;
+}
+
+html.school-mode :is(.bg-cyan-600, .bg-cyan-500).text-white {
+  color: #1f1200;
 }
 
 html.school-mode.dark {

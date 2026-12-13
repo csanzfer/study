@@ -9,8 +9,10 @@ import {
   BLOCK_ICON_PRESETS,
   CreateBlockInput,
   DEFAULT_BLOCK_COLOR,
+  DEFAULT_SCHOOL_BLOCK_COLOR,
   StudyBlock,
 } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 
 export interface BlockEditorDialogData {
   block?: StudyBlock;
@@ -67,6 +69,7 @@ export function suggestBlockCode(title: string): string {
 })
 export class BlockEditorDialog {
   private readonly dialogRef = inject(MatDialogRef<BlockEditorDialog, CreateBlockInput>);
+  protected readonly studyMode = inject(StudyModeService);
   protected readonly data =
     inject<BlockEditorDialogData>(MAT_DIALOG_DATA, { optional: true }) ?? {};
 
@@ -82,13 +85,40 @@ export class BlockEditorDialog {
       : '',
   );
   protected readonly description = signal(this.data.block?.description ?? '');
-  protected readonly color = signal(this.data.block?.color ?? DEFAULT_BLOCK_COLOR);
+  protected readonly color = signal(
+    this.data.block?.color ??
+      (this.studyMode.isSchoolMode() ? DEFAULT_SCHOOL_BLOCK_COLOR : DEFAULT_BLOCK_COLOR),
+  );
   protected readonly icon = signal(this.data.block?.icon ?? BLOCK_ICON_PRESETS[0].name);
 
   private codeTouched = Boolean(this.data.block);
 
   protected readonly canSave = computed(
     () => this.title().trim().length > 0 && this.code().trim().length > 0,
+  );
+
+  protected readonly dialogTitle = computed(() => {
+    const isSchool = this.studyMode.isSchoolMode();
+    if (this.isEdit) {
+      return isSchool ? 'Editar asignatura' : 'Editar asignatura / bloque';
+    }
+    return isSchool ? 'Nueva asignatura' : 'Nueva asignatura / bloque';
+  });
+
+  protected readonly dialogSubtitle = computed(() =>
+    this.studyMode.isSchoolMode()
+      ? 'Organiza tus apuntes, mapas mentales, ejercicios y tarjetas de repaso en una asignatura propia.'
+      : 'Organiza tus apuntes, esquemas, tests y flashcards en un bloque propio.',
+  );
+
+  protected readonly titlePlaceholder = computed(() =>
+    this.studyMode.isSchoolMode()
+      ? 'Ej. Matemáticas, Lengua, Ciencias Naturales...'
+      : 'Ej. Historia Contemporánea, AWS Cloud, Redes...',
+  );
+
+  protected readonly codePlaceholder = computed(() =>
+    this.studyMode.isSchoolMode() ? 'Ej. MAT, LEN' : 'Ej. HIST, M1',
   );
 
   protected onTitleChange(nextTitle: string): void {

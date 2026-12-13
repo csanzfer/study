@@ -60,6 +60,7 @@ export interface BlockColorPreset {
 }
 
 export const DEFAULT_BLOCK_COLOR = '#0891b2';
+export const DEFAULT_SCHOOL_BLOCK_COLOR = '#ea580c';
 
 export const BLOCK_COLOR_PRESETS: BlockColorPreset[] = [
   { name: 'Aguamarina', hex: DEFAULT_BLOCK_COLOR },
@@ -70,7 +71,7 @@ export const BLOCK_COLOR_PRESETS: BlockColorPreset[] = [
   { name: 'Índigo', hex: '#4f46e5' },
   { name: 'Rosa', hex: '#db2777' },
   { name: 'Rojo', hex: '#dc2626' },
-  { name: 'Naranja', hex: '#ea580c' },
+  { name: 'Naranja', hex: DEFAULT_SCHOOL_BLOCK_COLOR },
   { name: 'Ámbar', hex: '#d97706' },
   { name: 'Verde', hex: '#16a34a' },
   { name: 'Pizarra', hex: '#475569' },

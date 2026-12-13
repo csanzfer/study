@@ -10,10 +10,10 @@
       </div>
       <div class="min-w-0">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">
-          {{ isEdit ? 'Editar asignatura / bloque' : 'Nueva asignatura / bloque' }}
+          {{ dialogTitle() }}
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          Organiza tus apuntes, esquemas, tests y flashcards en un bloque propio.
+          {{ dialogSubtitle() }}
         </p>
       </div>
     </div>
@@ -64,7 +64,7 @@
           required
           [ngModel]="title()"
           (ngModelChange)="onTitleChange($event)"
-          placeholder="Ej. Historia Contemporánea, AWS Cloud, Redes..."
+          [placeholder]="titlePlaceholder()"
           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-cyan-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-900"
         />
       </div>
@@ -84,7 +84,7 @@
           maxlength="16"
           [ngModel]="code()"
           (ngModelChange)="onCodeChange($event)"
-          placeholder="Ej. HIST, M1"
+          [placeholder]="codePlaceholder()"
           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-900 outline-none transition focus:border-cyan-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-900"
         />
       </div>
