@@ -11,6 +11,7 @@ import {
   DEFAULT_BLOCK_COLOR,
   StudyBlock,
 } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 
 export interface BlockEditorDialogData {
   block?: StudyBlock;
@@ -67,6 +68,7 @@ export function suggestBlockCode(title: string): string {
 })
 export class BlockEditorDialog {
   private readonly dialogRef = inject(MatDialogRef<BlockEditorDialog, CreateBlockInput>);
+  protected readonly studyMode = inject(StudyModeService);
   protected readonly data =
     inject<BlockEditorDialogData>(MAT_DIALOG_DATA, { optional: true }) ?? {};
 
@@ -82,7 +84,9 @@ export class BlockEditorDialog {
       : '',
   );
   protected readonly description = signal(this.data.block?.description ?? '');
-  protected readonly color = signal(this.data.block?.color ?? DEFAULT_BLOCK_COLOR);
+  protected readonly color = signal(
+    this.data.block?.color ?? (this.studyMode.isSchoolMode() ? '#ea580c' : DEFAULT_BLOCK_COLOR),
+  );
   protected readonly icon = signal(this.data.block?.icon ?? BLOCK_ICON_PRESETS[0].name);
 
   private codeTouched = Boolean(this.data.block);
