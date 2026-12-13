@@ -7,10 +7,14 @@
           <mat-icon>style</mat-icon>
         </div>
         <h3 class="mt-4 text-base font-bold text-slate-900 dark:text-white">
-          Aún no tienes flashcards en tu mazo
+          {{ studyMode.isSchoolMode() ? 'Aún no tienes tarjetas de repaso' : 'Aún no tienes flashcards en tu mazo' }}
         </h3>
         <p class="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
-          Extrae tarjetas automáticamente desde tus apuntes, pega una lista en lote o crea flashcards al vuelo seleccionando texto en el editor.
+          {{
+            studyMode.isSchoolMode()
+              ? 'Crea tarjetas automáticamente desde tus apuntes, pega una lista o selecciona texto en tus apuntes para crearlas.'
+              : 'Extrae tarjetas automáticamente desde tus apuntes, pega una lista en lote o crea flashcards al vuelo seleccionando texto en el editor.'
+          }}
         </p>
         <div class="mt-5 flex flex-wrap justify-center gap-2">
           <button mat-flat-button type="button" (click)="openImportRequest.emit('extract')">

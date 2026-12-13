@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { DailyMission } from '../utils/daily-missions.util';
 
@@ -14,6 +15,7 @@ import { DailyMission } from '../utils/daily-missions.util';
 })
 export class MissionsStreakPanel {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly snackBar = inject(MatSnackBar);
 
   protected readonly weekDayChoices = [

@@ -10,6 +10,7 @@ import {
   PENALTY_PRESETS,
   StudyBlockId,
 } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { TestRunnerService } from '../services/test-runner.service';
 import { MistakesFilter, generateTestQuestions } from '../utils/test-generator.util';
@@ -29,6 +30,7 @@ interface ModeOption {
 })
 export class TestLauncher {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly runner = inject(TestRunnerService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
@@ -40,36 +42,47 @@ export class TestLauncher {
   protected readonly penaltyPresets = PENALTY_PRESETS;
   protected readonly modeLabels = EXAM_MODE_LABELS;
 
-  protected readonly modes: ModeOption[] = [
-    {
-      id: 'practice',
-      title: 'Práctica por tema o bloque',
-      subtitle: 'Corrección inmediata con explicación y referencia.',
-      icon: 'school',
-      accentClass: 'text-cyan-600 dark:text-cyan-400',
-    },
-    {
-      id: 'simulation',
-      title: 'Simulacro de examen',
-      subtitle: 'Cronómetro, reparto por bloques, opción en blanco y penalización configurable.',
-      icon: 'assignment',
-      accentClass: 'text-indigo-600 dark:text-indigo-400',
-    },
-    {
-      id: 'mistakes',
-      title: 'Repaso inteligente de fallos',
-      subtitle: 'Prioriza tus preguntas falladas y marcadas con bandera.',
-      icon: 'psychology',
-      accentClass: 'text-rose-600 dark:text-rose-400',
-    },
-    {
-      id: 'case_study',
-      title: 'Supuesto práctico',
-      subtitle: 'Vista dividida con enunciado común fijo y batería de preguntas.',
-      icon: 'article',
-      accentClass: 'text-violet-600 dark:text-violet-400',
-    },
-  ];
+  protected readonly modes = computed<ModeOption[]>(() => {
+    const school = this.studyMode.isSchoolMode();
+    const showCases = !school || this.store.caseStudies().length > 0;
+    const allModes: ModeOption[] = [
+      {
+        id: 'practice',
+        title: school ? 'Practicar por tema o asignatura' : 'Práctica por tema o bloque',
+        subtitle: school
+          ? 'Corrige cada pregunta al instante con su explicación.'
+          : 'Corrección inmediata con explicación y referencia.',
+        icon: 'school',
+        accentClass: 'text-cyan-600 dark:text-cyan-400',
+      },
+      {
+        id: 'simulation',
+        title: school ? 'Examen de prueba' : 'Simulacro de examen',
+        subtitle: school
+          ? 'Ponte a prueba con tiempo y sin ver las soluciones hasta el final.'
+          : 'Cronómetro, reparto por bloques, opción en blanco y penalización configurable.',
+        icon: 'assignment',
+        accentClass: 'text-indigo-600 dark:text-indigo-400',
+      },
+      {
+        id: 'mistakes',
+        title: school ? 'Repasar mis fallos' : 'Repaso inteligente de fallos',
+        subtitle: school
+          ? 'Vuelve a intentar las preguntas que fallaste o marcaste.'
+          : 'Prioriza tus preguntas falladas y marcadas con bandera.',
+        icon: 'psychology',
+        accentClass: 'text-rose-600 dark:text-rose-400',
+      },
+      {
+        id: 'case_study',
+        title: 'Supuesto práctico',
+        subtitle: 'Vista dividida con enunciado común fijo y batería de preguntas.',
+        icon: 'article',
+        accentClass: 'text-violet-600 dark:text-violet-400',
+      },
+    ];
+    return showCases ? allModes : allModes.filter((m) => m.id !== 'case_study');
+  });
 
   protected readonly selectedMode = signal<ExamMode>('practice');
   protected readonly selectedBlock = signal<StudyBlockId | 'ALL'>('ALL');
@@ -77,7 +90,7 @@ export class TestLauncher {
   protected readonly questionCount = signal(20);
   protected readonly onlyUnanswered = signal(false);
   protected readonly shuffle = signal(true);
-  protected readonly penaltyRatio = signal<number>(1 / 3);
+  protected readonly penaltyRatio = signal<number>(this.studyMode.isSchoolMode() ? 0 : 1 / 3);
 
   // Simulation settings
   protected readonly timeLimitMinutes = signal<number>(90);
@@ -91,6 +104,13 @@ export class TestLauncher {
   protected readonly caseStudyImmediateFeedback = signal(false);
 
   constructor() {
+    effect(() => {
+      const school = this.studyMode.isSchoolMode();
+      this.penaltyRatio.set(school ? 0 : 1 / 3);
+      if (school && this.selectedMode() === 'case_study' && this.store.caseStudies().length === 0) {
+        this.selectedMode.set('practice');
+      }
+    });
     effect(() => {
       const m = this.initialMode();
       if (m) this.selectedMode.set(m);

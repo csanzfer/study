@@ -1,7 +1,7 @@
 <div class="flex max-h-[85vh] flex-col p-6">
   <div>
     <h2 class="text-lg font-bold text-slate-900 dark:text-white">
-      Importar o generar flashcards
+      Importar o generar {{ studyMode.labels().flashcardsName.toLowerCase() }}
     </h2>
     <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
       Extrae conceptos automáticamente de tus apuntes o pega listas en lote.
@@ -171,7 +171,7 @@
     <button mat-stroked-button type="button" [mat-dialog-close]="undefined">Cancelar</button>
     <button mat-flat-button type="button" [disabled]="!canImport()" (click)="confirmImport()">
       <mat-icon>download_done</mat-icon>
-      Importar {{ importCount() }} flashcard{{ importCount() === 1 ? '' : 's' }}
+      Importar {{ importCount() }} {{ studyMode.labels().flashcardSingular }}{{ importCount() === 1 ? '' : 's' }}
     </button>
   </div>
 </div>

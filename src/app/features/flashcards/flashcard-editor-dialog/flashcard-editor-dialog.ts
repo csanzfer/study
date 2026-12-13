@@ -9,6 +9,7 @@ import {
   Flashcard,
   StudyBlockId,
 } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { parseSelectedTextToFlashcardDraft } from '../utils/flashcard-import.util';
 
@@ -32,6 +33,7 @@ export class FlashcardEditorDialog {
     optional: true,
   });
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
 
   protected readonly isEditMode = Boolean(this.data?.flashcard);
   protected readonly suggestedTags = FLASHCARD_SUGGESTED_TAGS;

@@ -146,8 +146,8 @@
           (click)="requestCreateFlashcard()"
           [matTooltip]="
             hasSelection()
-              ? 'Crear flashcard desde el texto seleccionado (Ctrl+Shift+F)'
-              : 'Crear flashcard vinculada a este tema (Ctrl+Shift+F)'
+              ? 'Crear ' + studyMode.labels().flashcardSingular + ' desde el texto seleccionado (Ctrl+Shift+F)'
+              : 'Crear ' + studyMode.labels().flashcardSingular + ' vinculada a este tema (Ctrl+Shift+F)'
           "
           class="toolbar-btn gap-1 px-2 text-xs font-semibold"
           [class.!bg-violet-100]="hasSelection()"
@@ -156,7 +156,7 @@
           [class.dark:!text-violet-300]="hasSelection()"
         >
           <mat-icon class="!h-4 !w-4 !text-[16px]">style</mat-icon>
-          <span class="hidden sm:inline">Crear flashcard</span>
+          <span class="hidden sm:inline">Crear {{ studyMode.labels().flashcardSingular }}</span>
         </button>
       </div>
 

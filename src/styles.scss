@@ -17,6 +17,96 @@ html.dark {
   color-scheme: dark;
 }
 
+/* ============================================================================
+   Modo Escolar — Estética amigable, redondeada y colorida (claro y oscuro)
+   ============================================================================ */
+html.school-mode {
+  @include mat.theme((color: (primary: mat.$orange-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: (plain-family: "'Nunito', 'Inter', system-ui, -apple-system, sans-serif",
+        brand-family: "'Nunito', 'Inter', system-ui, -apple-system, sans-serif",
+      ),
+      density: 0,
+    ));
+  --mat-sys-primary: darkorange;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #fff3e0;
+  --mat-sys-on-primary-container: #663500;
+  --mat-sys-outline: rgba(255, 140, 0, 0.35);
+}
+
+html.school-mode.dark {
+  --mat-sys-primary: darkorange;
+  --mat-sys-on-primary: #1f1200;
+  --mat-sys-primary-container: #4a2800;
+  --mat-sys-on-primary-container: #ffe0b2;
+}
+
+html.school-mode body {
+  font-family: 'Nunito', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0.005em;
+}
+
+html.school-mode .mat-drawer-container,
+html.school-mode .mat-drawer-content {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(255, 140, 0, 0.1), transparent 40%),
+    radial-gradient(circle at 92% 18%, rgba(254, 240, 138, 0.28), transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(186, 230, 253, 0.28), transparent 45%),
+    #fffcf8 !important;
+}
+
+html.school-mode.dark .mat-drawer-container,
+html.school-mode.dark .mat-drawer-content {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(255, 140, 0, 0.13), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(251, 191, 36, 0.08), transparent 42%),
+    radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.08), transparent 45%),
+    #16120e !important;
+}
+
+html.school-mode .mat-drawer {
+  background-color: #fffdfa !important;
+  border-right-color: rgba(255, 140, 0, 0.22) !important;
+}
+
+html.school-mode.dark .mat-drawer {
+  background-color: #1d1712 !important;
+  border-right-color: rgba(255, 140, 0, 0.24) !important;
+}
+
+html.school-mode main .rounded-2xl,
+html.school-mode main .rounded-3xl {
+  border-radius: 1.5rem;
+  border-width: 1.5px;
+  border-color: rgba(255, 140, 0, 0.28);
+  box-shadow: 0 6px 18px -8px rgba(255, 140, 0, 0.14);
+}
+
+html.school-mode.dark main .rounded-2xl,
+html.school-mode.dark main .rounded-3xl {
+  border-color: rgba(255, 140, 0, 0.26);
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.45);
+}
+
+html.school-mode button,
+html.school-mode a[mat-stroked-button],
+html.school-mode a[mat-flat-button] {
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+html.school-mode button:active:not(:disabled),
+html.school-mode a[mat-stroked-button]:active,
+html.school-mode a[mat-flat-button]:active {
+  transform: scale(0.97);
+}
+
+html.school-mode .mdc-button {
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
 body {
   margin: 0;
   height: 100%;

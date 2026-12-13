@@ -15,6 +15,7 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Content, Editor, JSONContent } from '@tiptap/core';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { createNoteEditorExtensions } from './note-editor.extensions';
 
 export interface NoteEditorChange {
@@ -31,6 +32,7 @@ export interface NoteEditorChange {
 })
 export class NoteEditor {
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly editorHost = viewChild.required<ElementRef<HTMLDivElement>>('editorHost');
 
   readonly topicId = input.required<string>();

@@ -21,6 +21,7 @@ import {
   UpdateTopicPatch,
 } from '../../../core/models/study.models';
 import { PomodoroService } from '../../../core/services/pomodoro.service';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import {
   ConfirmDialog,
@@ -86,6 +87,7 @@ export class TopicDetail {
   private readonly summaryService = inject(TopicSummaryService);
   private readonly noteEditor = viewChild(NoteEditor);
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly pomodoro = inject(PomodoroService);
 
   protected readonly statusLabels = TOPIC_STATUS_LABELS;
@@ -409,20 +411,21 @@ export class TopicDetail {
       return;
     }
 
+    const timerName = this.studyMode.labels().timerName;
     let message: string;
     if (this.pomodoro.phase() === 'focus' && this.pomodoro.status() === 'running') {
       if (this.pomodoro.selectedTopicId() === current.id) {
-        message = `El Pomodoro ya está activo para "${current.title}".`;
+        message = `${timerName} ya está activo para "${current.title}".`;
       } else {
         this.pomodoro.selectTopic(current.id);
-        message = `Pomodoro vinculado ahora a "${current.title}".`;
+        message = `${timerName} vinculado ahora a "${current.title}".`;
       }
     } else {
       if (this.pomodoro.phase() !== 'focus') {
         this.pomodoro.setPhase('focus');
       }
       this.pomodoro.start(current.id);
-      message = `Pomodoro iniciado para "${current.title}".`;
+      message = `${timerName} iniciado para "${current.title}".`;
     }
 
     this.snackBar.open(message, 'Ver panel', {

@@ -70,6 +70,11 @@ export const routes: Routes = [
       import('./features/guide/guide-page').then((m) => m.GuidePage),
   },
   {
+    path: 'privacy',
+    loadComponent: () =>
+      import('./features/privacy/privacy-page').then((m) => m.PrivacyPage),
+  },
+  {
     path: '**',
     redirectTo: 'dashboard',
   },

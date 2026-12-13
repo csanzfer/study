@@ -7,6 +7,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { CreateFlashcardInput, StudyBlockId } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { CampaignMap } from '../campaign-map/campaign-map';
 import { FlashcardDeckManager } from '../flashcard-deck-manager/flashcard-deck-manager';
@@ -36,6 +37,7 @@ export type FlashcardsTab = 'review' | 'deck' | 'campaign' | 'missions';
 })
 export class FlashcardsPage {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
@@ -113,8 +115,15 @@ export class FlashcardsPage {
     }
 
     await this.store.bulkCreateFlashcards(items);
+    const word = this.studyMode.isSchoolMode()
+      ? items.length === 1
+        ? 'tarjeta'
+        : 'tarjetas'
+      : items.length === 1
+        ? 'flashcard'
+        : 'flashcards';
     this.snackBar.open(
-      `${items.length} flashcard${items.length === 1 ? '' : 's'} añadida${items.length === 1 ? '' : 's'} al mazo.`,
+      `${items.length} ${word} añadida${items.length === 1 ? '' : 's'} al mazo.`,
       'Cerrar',
       { duration: 3200 },
     );

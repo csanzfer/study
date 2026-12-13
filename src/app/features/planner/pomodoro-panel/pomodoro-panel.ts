@@ -15,6 +15,7 @@ import {
   Topic,
 } from '../../../core/models/study.models';
 import { PomodoroPhase, PomodoroService } from '../../../core/services/pomodoro.service';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import {
   formatLocalDateKey,
@@ -39,6 +40,7 @@ import {
 export class PomodoroPanel {
   protected readonly store = inject(StudyStoreService);
   protected readonly pomodoro = inject(PomodoroService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly snackBar = inject(MatSnackBar);
 
   protected readonly sessionTypeEntries = Object.entries(STUDY_SESSION_TYPE_LABELS) as [

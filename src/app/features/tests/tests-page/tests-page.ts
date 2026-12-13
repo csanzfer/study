@@ -1,10 +1,11 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { CaseStudy, ExamMode, StudyBlockId } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { CaseStudiesPanel } from '../case-studies-panel/case-studies-panel';
 import { QuestionBank } from '../question-bank/question-bank';
@@ -42,13 +43,19 @@ export class TestsPage {
   private readonly router = inject(Router);
   protected readonly store = inject(StudyStoreService);
   protected readonly runner = inject(TestRunnerService);
+  protected readonly studyMode = inject(StudyModeService);
 
-  protected readonly tabs: TestsTabMeta[] = [
-    { id: 'launcher', label: 'Lanzar test', icon: 'play_circle' },
-    { id: 'bank', label: 'Banco de preguntas', icon: 'library_books' },
-    { id: 'cases', label: 'Supuestos prácticos', icon: 'article' },
-    { id: 'analytics', label: 'Analítica y evolución', icon: 'insights' },
-  ];
+  protected readonly tabs = computed<TestsTabMeta[]>(() => {
+    const labels = this.studyMode.labels();
+    const showCases = !this.studyMode.isSchoolMode() || this.store.caseStudies().length > 0;
+    const allTabs: TestsTabMeta[] = [
+      { id: 'launcher', label: labels.testsTabLauncher, icon: 'play_circle' },
+      { id: 'bank', label: labels.testsTabBank, icon: 'library_books' },
+      { id: 'cases', label: labels.testsTabCases, icon: 'article' },
+      { id: 'analytics', label: labels.testsTabAnalytics, icon: 'insights' },
+    ];
+    return showCases ? allTabs : allTabs.filter((tab) => tab.id !== 'cases');
+  });
 
   private readonly queryParams = toSignal(
     this.route.queryParamMap.pipe(
@@ -83,6 +90,13 @@ export class TestsPage {
         this.launcherTopicId.set(q.topicId);
       }
     });
+
+    effect(() => {
+      const visibleIds = new Set(this.tabs().map((t) => t.id));
+      if (!visibleIds.has(this.activeTab())) {
+        this.activeTab.set('launcher');
+      }
+    });
   }
 
   protected selectTab(tab: TestsTab): void {
@@ -102,7 +116,7 @@ export class TestsPage {
     this.runner.startSession(questions, {
       title: `Supuesto: ${cs.title}`,
       mode: 'case_study',
-      penaltyRatio: 1 / 3,
+      penaltyRatio: this.studyMode.isSchoolMode() ? 0 : 1 / 3,
       immediateFeedback: false,
       timeLimitSec: null,
       caseStudy: cs,

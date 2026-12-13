@@ -17,6 +17,7 @@ import { CreateBlockInput, InitialSyncStrategy } from '../../../core/models/stud
 import { BackupService } from '../../../core/services/backup.service';
 import { PomodoroService } from '../../../core/services/pomodoro.service';
 import { SearchService } from '../../../core/services/search.service';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { SupabaseAuthService } from '../../../core/services/supabase-auth.service';
 import { SupabaseSyncService } from '../../../core/services/supabase-sync.service';
@@ -42,6 +43,7 @@ interface ToolNavItem {
   route: string;
   icon: string;
   phaseBadge?: string;
+  schoolIconClass?: string;
 }
 
 @Component({
@@ -70,6 +72,7 @@ interface ToolNavItem {
 export class AppShell {
   protected readonly store = inject(StudyStoreService);
   protected readonly theme = inject(ThemeService);
+  protected readonly studyMode = inject(StudyModeService);
   protected readonly backup = inject(BackupService);
   protected readonly pomodoro = inject(PomodoroService);
   protected readonly auth = inject(SupabaseAuthService);
@@ -125,12 +128,43 @@ export class AppShell {
 
   protected readonly isDark = computed(() => this.theme.mode() === 'dark');
 
-  protected readonly upcomingTools: ToolNavItem[] = [
-    { label: 'Esquemas', route: '/schemas', icon: 'account_tree' },
-    { label: 'Planificador', route: '/planner', icon: 'view_kanban' },
-    { label: 'Tests y Simulacros', route: '/tests', icon: 'quiz' },
-    { label: 'Flashcards y Siglas', route: '/flashcards', icon: 'style' },
-  ];
+  protected readonly upcomingTools = computed<ToolNavItem[]>(() => {
+    const labels = this.studyMode.labels();
+    return [
+      {
+        label: labels.navSchemas,
+        route: '/schemas',
+        icon: 'account_tree',
+        schoolIconClass: 'bg-sky-100 text-sky-600 dark:bg-sky-900/60 dark:text-sky-300',
+      },
+      {
+        label: labels.navPlanner,
+        route: '/planner',
+        icon: 'view_kanban',
+        schoolIconClass: 'bg-amber-100 text-amber-600 dark:bg-amber-900/60 dark:text-amber-300',
+      },
+      {
+        label: labels.navTests,
+        route: '/tests',
+        icon: 'quiz',
+        schoolIconClass: 'bg-teal-100 text-teal-600 dark:bg-teal-900/60 dark:text-teal-300',
+      },
+      {
+        label: labels.navFlashcards,
+        route: '/flashcards',
+        icon: 'style',
+        schoolIconClass: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/60 dark:text-emerald-300',
+      },
+    ];
+  });
+
+  protected toggleStudyMode(): void {
+    this.studyMode.toggle();
+    const message = this.studyMode.isSchoolMode()
+      ? 'Modo Escolar activado: interfaz y tests simplificados.'
+      : 'Modo Estándar activado: todas las opciones avanzadas visibles.';
+    this.snackBar.open(message, 'Cerrar', { duration: 3000 });
+  }
 
   protected closeDrawerOnMobile(): void {
     if (this.isHandset()) {
