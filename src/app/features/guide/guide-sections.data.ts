@@ -480,4 +480,48 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       'instalar',
     ],
   },
+  {
+    id: 'school-privacy',
+    title: 'Modo Escolar y Privacidad 100 % Local',
+    shortTitle: 'Modo Escolar',
+    icon: 'school',
+    badgeBgClass: 'bg-emerald-50 dark:bg-emerald-950/50',
+    badgeTextClass: 'text-emerald-600 dark:text-emerald-400',
+    summary:
+      'Pensada también para niños, familias y centros educativos: interfaz simplificada activable en un clic y cero envío de datos a terceros.',
+    items: [
+      {
+        title: 'Modo Escolar activable y guardado en local',
+        description:
+          'Pulsa el icono de birrete (Modo Escolar) en la barra superior para adaptar el vocabulario («Mis Asignaturas», «Mi Horario», «Ejercicios y Tests», «Tarjetas de Repaso»), ocultar opciones avanzadas de oposición y dejar los tests sin restar puntos por fallos por defecto.',
+      },
+      {
+        title: 'Privacidad estricta sin fuentes ni rastreadores externos',
+        description:
+          'Todos tus apuntes, preferencias y copias se quedan en tu dispositivo (IndexedDB y localStorage). Las tipografías e iconos están empaquetados en local, sin peticiones externas a servidores de terceros.',
+      },
+      {
+        title: 'Consejos para ordenadores compartidos',
+        description:
+          'En ordenadores familiares o de clase, usa perfiles de navegador distintos para cada estudiante o guarda copias periódicas con el botón Backup (.json).',
+      },
+    ],
+    action: {
+      label: 'Ver Privacidad y uso seguro',
+      route: '/privacy',
+      icon: 'shield',
+    },
+    keywords: [
+      'escolar',
+      'ninos',
+      'colegio',
+      'familia',
+      'padres',
+      'privacidad',
+      'rgpd',
+      'local',
+      'simplificado',
+      'offline',
+    ],
+  },
 ];

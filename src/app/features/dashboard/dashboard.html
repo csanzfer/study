@@ -2,6 +2,18 @@
   <!-- Hero / Header -->
   <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
     <div>
+      @if (studyMode.isSchoolMode()) {
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3.5 py-1 text-xs font-extrabold text-orange-700 dark:bg-orange-950/70 dark:text-orange-300">
+        <mat-icon class="!text-[15px] !h-[15px] !w-[15px]">auto_awesome</mat-icon>
+        Modo Escolar · Todo guardado en tu dispositivo
+      </span>
+      <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+        ¡Hola! Tu rincón de estudio
+      </h1>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+        Guarda tus apuntes, dibuja mapas mentales automáticos, practica con ejercicios y repasa con tarjetas.
+      </p>
+      } @else {
       <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300">
         <mat-icon class="!text-[14px] !h-3.5 !w-3.5">offline_bolt</mat-icon>
         IndexedDB activo · 100% local
@@ -12,6 +24,7 @@
       <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
         Organiza tus asignaturas, importa apuntes desde Word o Markdown y estudia con esquemas, tests y flashcards.
       </p>
+      }
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
@@ -42,18 +55,33 @@
   <!-- Onboarding banner when no subjects are saved yet -->
   @if (store.blocks().length === 0) {
     <div
-      class="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/90 via-white to-white p-6 shadow-xs sm:p-8 dark:border-cyan-900/60 dark:from-cyan-950/35 dark:via-slate-900 dark:to-slate-900"
+      class="rounded-2xl border p-6 shadow-xs sm:p-8"
+      [class]="
+        studyMode.isSchoolMode()
+          ? 'border-orange-200 bg-gradient-to-br from-amber-50/90 via-orange-50/70 to-sky-50/80 dark:border-orange-800/60 dark:from-orange-950/40 dark:via-slate-900 dark:to-sky-950/30'
+          : 'border-cyan-200 bg-gradient-to-br from-cyan-50/90 via-white to-white dark:border-cyan-900/60 dark:from-cyan-950/35 dark:via-slate-900 dark:to-slate-900'
+      "
     >
       <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex items-start gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-600 text-white shadow-xs"
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs"
+            [class]="
+              studyMode.isSchoolMode()
+                ? 'bg-[darkorange] text-[#1f1200]'
+                : 'bg-cyan-600 text-white'
+            "
           >
             <mat-icon class="!h-7 !w-7 !text-[28px]">school</mat-icon>
           </div>
           <div>
             <span
-              class="inline-flex items-center gap-1 rounded-full bg-cyan-100 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-800 dark:bg-cyan-950/80 dark:text-cyan-300"
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              [class]="
+                studyMode.isSchoolMode()
+                  ? 'bg-orange-100 text-orange-800 dark:bg-orange-950/80 dark:text-orange-300'
+                  : 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/80 dark:text-cyan-300'
+              "
             >
               Primeros pasos
             </span>
@@ -79,7 +107,12 @@
           <a
             mat-stroked-button
             routerLink="/guide"
-            class="!rounded-xl !border-cyan-500 !text-cyan-700 dark:!border-cyan-500 dark:!text-cyan-300"
+            class="!rounded-xl"
+            [class]="
+              studyMode.isSchoolMode()
+                ? '!border-[darkorange] !text-orange-700 dark:!border-orange-500 dark:!text-orange-300'
+                : '!border-cyan-500 !text-cyan-700 dark:!border-cyan-500 dark:!text-cyan-300'
+            "
           >
             <mat-icon>menu_book</mat-icon>
             Leer manual de usuario
@@ -96,10 +129,22 @@
         </div>
       </div>
 
-      <div class="mt-6 grid grid-cols-1 gap-3 border-t border-cyan-200/70 pt-5 md:grid-cols-3 dark:border-cyan-900/40">
+      <div
+        class="mt-6 grid grid-cols-1 gap-3 border-t pt-5 md:grid-cols-3"
+        [class]="
+          studyMode.isSchoolMode()
+            ? 'border-orange-200/70 dark:border-orange-900/40'
+            : 'border-cyan-200/70 dark:border-cyan-900/40'
+        "
+      >
         <div class="flex items-start gap-3 rounded-xl bg-white/80 p-3.5 dark:bg-slate-900/70">
           <span
-            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white"
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+            [class]="
+              studyMode.isSchoolMode()
+                ? 'bg-[darkorange] text-[#1f1200]'
+                : 'bg-cyan-600 text-white'
+            "
           >
             1
           </span>
@@ -112,7 +157,12 @@
         </div>
         <div class="flex items-start gap-3 rounded-xl bg-white/80 p-3.5 dark:bg-slate-900/70">
           <span
-            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white"
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+            [class]="
+              studyMode.isSchoolMode()
+                ? 'bg-[darkorange] text-[#1f1200]'
+                : 'bg-cyan-600 text-white'
+            "
           >
             2
           </span>
@@ -125,14 +175,23 @@
         </div>
         <div class="flex items-start gap-3 rounded-xl bg-white/80 p-3.5 dark:bg-slate-900/70">
           <span
-            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-xs font-bold text-white"
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+            [class]="
+              studyMode.isSchoolMode()
+                ? 'bg-[darkorange] text-[#1f1200]'
+                : 'bg-cyan-600 text-white'
+            "
           >
             3
           </span>
           <div class="min-w-0">
             <p class="text-xs font-bold text-slate-900 dark:text-white">Repasa sin doble trabajo</p>
             <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              Genera esquemas automáticos, haz tests y repasa con flashcards SM-2.
+              {{
+                studyMode.isSchoolMode()
+                  ? 'Crea mapas mentales automáticos, haz ejercicios y repasa con tarjetas.'
+                  : 'Genera esquemas automáticos, haz tests y repasa con flashcards SM-2.'
+              }}
             </p>
           </div>
         </div>
@@ -172,7 +231,7 @@
         {{ formatDuration(store.studyMinutesThisWeek()) }}
       </p>
       <p class="mt-1 text-xs text-cyan-700 dark:text-cyan-400">
-        Abrir Pomodoro y métricas →
+        {{ studyMode.isSchoolMode() ? 'Abrir Reloj de estudio →' : 'Abrir Pomodoro y métricas →' }}
       </p>
     </a>
 
@@ -183,7 +242,7 @@
     >
       <div class="flex items-center justify-between">
         <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Temas oxidados
+          {{ studyMode.isSchoolMode() ? 'Temas para repasar' : 'Temas oxidados' }}
         </span>
         <mat-icon
           [class.text-orange-500]="store.rustyTopics().length > 0"
@@ -234,7 +293,7 @@
           </div>
           <div>
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">
-              Flashcards SM-2
+              {{ studyMode.isSchoolMode() ? 'Tarjetas de repaso' : 'Flashcards SM-2' }}
             </h2>
             <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               {{ store.dueFlashcardsCount() }} vencidas hoy · {{ store.totalFlashcards() }} en mazo
@@ -256,7 +315,7 @@
           [queryParams]="{ tab: 'review' }"
         >
           <mat-icon>play_arrow</mat-icon>
-          Repasar cola ({{ store.dueFlashcardsCount() }})
+          {{ studyMode.isSchoolMode() ? 'Repasar tarjetas' : 'Repasar cola' }} ({{ store.dueFlashcardsCount() }})
         </a>
         <a
           mat-stroked-button

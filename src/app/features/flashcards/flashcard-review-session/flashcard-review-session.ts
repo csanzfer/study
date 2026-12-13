@@ -13,6 +13,7 @@ import {
   FlashcardRating,
   StudyBlockId,
 } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import {
   isFlashcardDue,
@@ -36,6 +37,7 @@ export type ReviewQueueMode = 'due' | 'all';
 })
 export class FlashcardReviewSession {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 

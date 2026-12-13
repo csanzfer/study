@@ -11,7 +11,11 @@
           Mapa de Progreso
         </h2>
         <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          Cada tema suma hasta 100 pts en 4 pilares: vueltas (25%), esquema (25%), flashcards dominadas (25%) y tests ≥ 75% (25%).
+          {{
+            studyMode.isSchoolMode()
+              ? 'Cada tema suma hasta 100 pts en 4 pilares: repasos (25%), mapa mental (25%), tarjetas dominadas (25%) y ejercicios ≥ 75% (25%).'
+              : 'Cada tema suma hasta 100 pts en 4 pilares: vueltas (25%), esquema (25%), flashcards dominadas (25%) y tests ≥ 75% (25%).'
+          }}
         </p>
       </div>
 
@@ -67,7 +71,7 @@
                 {{ blockProg.completedTopics }}/{{ blockProg.topicCount }} temas conquistados ·
                 Vueltas {{ blockProg.pillarAverages.rounds }}% ·
                 Esquemas {{ blockProg.pillarAverages.schema }}% ·
-                Flashcards {{ blockProg.pillarAverages.flashcards }}% ·
+                {{ studyMode.labels().flashcardsShort }} {{ blockProg.pillarAverages.flashcards }}% ·
                 Tests {{ blockProg.pillarAverages.tests }}%
               </p>
             </div>

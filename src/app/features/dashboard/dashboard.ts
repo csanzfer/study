@@ -18,6 +18,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CreateBlockInput, StudyBlock } from '../../core/models/study.models';
 import { BackupService } from '../../core/services/backup.service';
+import { StudyModeService } from '../../core/services/study-mode.service';
 import { StudyStoreService } from '../../core/services/study-store.service';
 import {
   BlockEditorDialog,
@@ -50,6 +51,7 @@ import { formatMinutesAsHours } from '../../shared/utils/week-date.util';
 export class Dashboard {
   protected readonly store = inject(StudyStoreService);
   protected readonly backup = inject(BackupService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 

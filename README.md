@@ -52,7 +52,8 @@
 - **📅 Planificador, Kanban y Pomodoro:** Tablero Kanban de progreso por vueltas, mapa de calor (_heatmap_) de temas que necesitan repaso, planificador semanal y temporizador Pomodoro persistente con registro automático de sesiones.
 - **📝 Motor de Tests y Simulacros:** Banco de preguntas, importación local desde PDF (`pdfjs-dist`), generador de preguntas desde apuntes, supuestos prácticos, penalizaciones configurables (`0`, `-1/4`, `-1/3`, `-1/2`) y analíticas de rendimiento.
 - **🃏 Flashcards con Repaso Espaciado (SM-2) y Gamificación:** Algoritmo SM-2 para optimizar la retención, misiones diarias, rachas de estudio y mapa de progreso.
-- **🧭 Guía Interactiva Integrada:** Onboarding y guía de uso navegable dentro de la propia aplicación (`/guide`).
+- **🧭 Guía Interactiva y Privacidad Integrada:** Onboarding, guía de uso navegable (`/guide`) y página de privacidad clara para estudiantes y familias (`/privacy`), con fuentes e iconos 100 % autoalojados (cero peticiones a terceros).
+- **🎓 Modo Escolar Activable (Local):** Conmutador persistido en local para adaptar el vocabulario (*Mis Asignaturas*, *Mi Horario*, *Ejercicios y Tests*, *Tarjetas de Repaso*), ocultar opciones avanzadas de oposición y desactivar la penalización negativa por defecto en tests.
 - **☁️ Sincronización Multidispositivo Opcional (Supabase):** Sincronización incremental *local-first* entre dispositivos con autenticación por invitación (Email + Contraseña + PKCE) y aislamiento estricto por usuario mediante Row Level Security (RLS).
 - **🌗 Tema Claro / Oscuro y PWA Instalable:** Interfaz responsive adaptable a escritorio, tablet y móvil, instalable como aplicación offline.
 
@@ -172,7 +173,7 @@ study/
 
 ## 🔒 Privacidad, Copias de Seguridad y Base de Datos (Supabase)
 
-- **100 % Local-First por defecto:** Sin configurar Supabase ni iniciar sesión, tus apuntes, preguntas, flashcards y métricas nunca salen de tu navegador.
+- **100 % Local-First y sin terceros por defecto:** Sin configurar Supabase ni iniciar sesión, tus apuntes, preguntas, flashcards, preferencias (como el Modo Escolar) y métricas nunca salen de tu navegador. Incluso las tipografías (`Inter`) y los iconos (`Material Icons Round`) se sirven en local dentro del bundle, sin peticiones a Google Fonts.
 - **Almacenamiento Persistente:** La app solicita `navigator.storage.persist()` para reducir el riesgo de limpieza automática del navegador.
 - **Copias JSON Portables:** Puedes exportar e importar toda tu base de datos en un único archivo `.json` desde la barra superior en cualquier momento.
 

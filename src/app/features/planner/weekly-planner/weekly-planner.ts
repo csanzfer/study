@@ -22,6 +22,7 @@ import {
   WeeklyPlanItem,
 } from '../../../core/models/study.models';
 import { PomodoroService } from '../../../core/services/pomodoro.service';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import {
   formatWeekRangeLabel,
@@ -48,6 +49,7 @@ import {
 })
 export class WeeklyPlanner {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly pomodoro = inject(PomodoroService);
   private readonly snackBar = inject(MatSnackBar);
 

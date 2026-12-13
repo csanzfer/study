@@ -11,6 +11,7 @@ import {
   Flashcard,
   StudyBlockId,
 } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import {
   ConfirmDialog,
@@ -36,6 +37,7 @@ export type DeckStatusFilter = 'all' | 'due' | FlashcardMaturity;
 })
 export class FlashcardDeckManager {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 

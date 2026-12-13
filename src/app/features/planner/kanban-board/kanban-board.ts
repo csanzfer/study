@@ -22,6 +22,7 @@ import {
   TopicStatus,
 } from '../../../core/models/study.models';
 import { PomodoroService } from '../../../core/services/pomodoro.service';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { TopicHealthInfo, getTopicHealth } from '../../../shared/utils/topic-health.util';
 
@@ -84,6 +85,7 @@ const KANBAN_COLUMNS: KanbanColumnMeta[] = [
 })
 export class KanbanBoard {
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
   private readonly pomodoro = inject(PomodoroService);
   private readonly snackBar = inject(MatSnackBar);
 

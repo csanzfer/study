@@ -228,18 +228,18 @@
               matTooltip="Registrar repaso hoy (+1 vuelta)"
               class="border-l border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-cyan-950/50 dark:hover:text-cyan-400"
             >
-              +1 vuelta
+              +1 {{ studyMode.isSchoolMode() ? 'repaso' : 'vuelta' }}
             </button>
           </div>
 
           <button
             type="button"
             (click)="startPomodoroForCurrentTopic()"
-            matTooltip="Iniciar Pomodoro vinculado a este tema"
+            [matTooltip]="'Iniciar ' + studyMode.labels().timerName + ' vinculado a este tema'"
             class="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
           >
             <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">timer</mat-icon>
-            Pomodoro
+            {{ studyMode.labels().timerName }}
           </button>
 
           <a
@@ -265,11 +265,11 @@
           <a
             routerLink="/flashcards"
             [queryParams]="{ tab: 'review', blockId: currentTopic.blockId, topicId: currentTopic.id }"
-            matTooltip="Repasar flashcards vinculadas a este tema"
+            [matTooltip]="'Repasar ' + studyMode.labels().flashcardsName.toLowerCase() + ' vinculadas a este tema'"
             class="inline-flex items-center gap-1 rounded-full border border-fuchsia-200 bg-fuchsia-50 px-2.5 py-1 font-semibold text-fuchsia-700 transition hover:bg-fuchsia-100 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/50 dark:text-fuchsia-300"
           >
             <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">style</mat-icon>
-            Flashcards ({{ store.flashcardCountByTopic()[currentTopic.id] || 0 }})
+            {{ studyMode.labels().flashcardsShort }} ({{ store.flashcardCountByTopic()[currentTopic.id] || 0 }})
           </a>
         </div>
       </div>

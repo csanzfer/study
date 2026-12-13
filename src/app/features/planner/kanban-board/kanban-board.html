@@ -176,7 +176,7 @@
                       </button>
                       <button mat-menu-item type="button" (click)="launchPomodoro(topic)">
                         <mat-icon>timer</mat-icon>
-                        <span>Estudiar con Pomodoro</span>
+                        <span>Estudiar con {{ studyMode.labels().timerName }}</span>
                       </button>
                       @for (statusOption of statusList; track statusOption) {
                         @if (statusOption !== topic.status) {
@@ -232,8 +232,8 @@
                     <button
                       type="button"
                       (click)="launchPomodoro(topic)"
-                      matTooltip="Iniciar Pomodoro con este tema"
-                      aria-label="Iniciar Pomodoro"
+                      [matTooltip]="'Iniciar ' + studyMode.labels().timerName + ' con este tema'"
+                      [attr.aria-label]="'Iniciar ' + studyMode.labels().timerName"
                       class="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
                     >
                       <mat-icon class="!h-4 !w-4 !text-[15px]">timer</mat-icon>

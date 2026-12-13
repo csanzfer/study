@@ -1,9 +1,10 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { PomodoroService } from '../../../core/services/pomodoro.service';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import { formatMinutesAsHours } from '../../../shared/utils/week-date.util';
 import { HealthHeatmap } from '../health-heatmap/health-heatmap';
@@ -31,13 +32,17 @@ export class PlannerPage {
   private readonly router = inject(Router);
   protected readonly store = inject(StudyStoreService);
   protected readonly pomodoro = inject(PomodoroService);
+  protected readonly studyMode = inject(StudyModeService);
 
-  protected readonly tabs: PlannerTabMeta[] = [
-    { id: 'kanban', label: 'Kanban de vueltas', icon: 'view_kanban' },
-    { id: 'heatmap', label: 'Mapa de salud', icon: 'grid_view' },
-    { id: 'weekly', label: 'Plan semanal', icon: 'calendar_month' },
-    { id: 'pomodoro', label: 'Pomodoro y métricas', icon: 'timer' },
-  ];
+  protected readonly tabs = computed<PlannerTabMeta[]>(() => {
+    const labels = this.studyMode.labels();
+    return [
+      { id: 'kanban', label: labels.plannerTabKanban, icon: 'view_kanban' },
+      { id: 'heatmap', label: labels.plannerTabHeatmap, icon: 'grid_view' },
+      { id: 'weekly', label: labels.plannerTabWeekly, icon: 'calendar_month' },
+      { id: 'pomodoro', label: labels.plannerTabPomodoro, icon: 'timer' },
+    ];
+  });
 
   private readonly tabQueryParam = toSignal(
     this.route.queryParamMap.pipe(map((params) => params.get('tab'))),

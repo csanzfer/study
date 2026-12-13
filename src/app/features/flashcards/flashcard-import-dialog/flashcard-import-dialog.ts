@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { CreateFlashcardInput, StudyBlockId } from '../../../core/models/study.models';
+import { StudyModeService } from '../../../core/services/study-mode.service';
 import { StudyStoreService } from '../../../core/services/study-store.service';
 import {
   extractFlashcardsFromTopic,
@@ -32,6 +33,7 @@ export class FlashcardImportDialog {
     optional: true,
   });
   protected readonly store = inject(StudyStoreService);
+  protected readonly studyMode = inject(StudyModeService);
 
   protected readonly activeTab = signal<FlashcardImportTab>(
     this.data?.initialTab ?? 'extract',
