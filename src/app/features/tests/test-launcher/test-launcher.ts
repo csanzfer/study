@@ -107,7 +107,13 @@ export class TestLauncher {
     effect(() => {
       const school = this.studyMode.isSchoolMode();
       this.penaltyRatio.set(school ? 0 : 1 / 3);
-      if (school && this.selectedMode() === 'case_study' && this.store.caseStudies().length === 0) {
+    });
+    effect(() => {
+      if (
+        this.studyMode.isSchoolMode() &&
+        this.selectedMode() === 'case_study' &&
+        this.store.caseStudies().length === 0
+      ) {
         this.selectedMode.set('practice');
       }
     });
